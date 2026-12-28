@@ -96,7 +96,7 @@ export const MyTasks = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">
-            My <span>Tasks</span>
+            Мои задачи
           </h1>
           <p className="page-subtitle">
             {openCount > 0 ? `Открытых задач: ${openCount}` : "Все назначенные задачи выполнены"}
@@ -125,14 +125,14 @@ export const MyTasks = () => {
       )}
 
       {groups.length === 0 && subtasks.length === 0 ? (
-        <div className="empty-state glass my-tasks-empty">
+        <div className="empty-state panel my-tasks-empty">
           <h2>{filter === "done" ? "Пока ничего не выполнено" : "Здесь пусто"}</h2>
           <p>Задачи появятся, когда вас назначат исполнителем или ответственным за колонку.</p>
         </div>
       ) : (
         <div className="my-tasks-groups stagger">
           {groups.map(({ project, tasks }) => (
-            <section key={project.id} className="my-tasks-group glass">
+            <section key={project.id} className="my-tasks-group panel">
               <Link to={`/projects/${project.id}`} className="my-tasks-project">
                 <span className="my-tasks-project-icon">
                   {project.name.trim().charAt(0).toUpperCase()}
@@ -182,7 +182,7 @@ export const MyTasks = () => {
           ))}
 
           {subtasks.length > 0 && (
-            <section className="my-tasks-group glass">
+            <section className="my-tasks-group panel">
               <div className="my-tasks-project static">
                 <span className="my-tasks-project-icon sub">
                   <SubtasksIcon width={16} height={16} />

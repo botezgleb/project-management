@@ -1,31 +1,31 @@
-import React, { useEffect, useCallback, useReducer, useState } from "react";
+import React, { useEffect, useCallback, useMemo, useReducer, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { DndContext, DragOverlay, closestCenter } from "@dnd-kit/core";
-import type { DragEndEvent, DragStartEvent } from "@dnd-kit/core";
-import { restrictToHorizontalAxis } from "@dnd-kit/modifiers";
-import {
-  arrayMove,
-  SortableContext,
-  horizontalListSortingStrategy,
-} from "@dnd-kit/sortable";
+import type { CollisionDetection, DragEndEvent, DragStartEvent } from "@dnd-kit/core";
+import { arrayMove } from "@dnd-kit/sortable";
+import { toast } from "sonner";
 
+import { createColumnApi, deleteColumnApi, updateColumnApi } from "../../services/api/columns.api";
+import { deleteTaskApi, reorderTaskApi } from "../../services/api/tasks.api";
+import { getBoardApi } from "../../services/api/board.api";
+import { updateTaskMetaApi } from "../../services/api/workflow.api";
 import {
-  getColumnsApi,
-  reorderColumnsApi,
-  createColumnApi,
-  deleteColumnApi,
-  updateColumnApi,
-} from "../../services/api/columns.api";
-import {
-  deleteTaskApi,
-  getTasksApi,
-  reorderTaskApi,
-} from "../../services/api/tasks.api";
+  createTransitionApi,
+  deleteTransitionApi,
+  getTransitionsApi,
+  saveLayoutApi,
+  updateTransitionApi,
+} from "../../services/api/transitions.api";
+import type { StagePosition, Transition } from "../../types/transition";
+import { canMove } from "../../utils/flow";
+import { getErrorMessage } from "../../utils/user";
+import { useProjectRoom } from "../../hooks/useProjectRoom";
+import { ProcessCanvas } from "./ProcessCanvas";
+import { TaskCardOverlay } from "./TaskCard";
 import type { Column } from "../../types/column";
 import type { Task } from "../../types/task";
 import { boardReducer, initialState } from "./boardReducer";
-import ColumnComponent, { ColumnOverlay } from "./Column";
 import { dropAnimation, useBoardSensors } from "./dnd";
 import { getOneProjectApi } from "../../services/api/projects.api";
 import { CloseIcon, PlusIcon } from "../ui/Icons";
@@ -38,6 +38,37 @@ import "../../css/Board.css";
 import { socket } from "../../socket/socket";
 import { ProjectMembers } from "../project/ProjectMembers";
 
+// над чужим этапом цель — сам этап, внутри своего — соседняя карточка.
+// Холст может ехать под курсором, поэтому положение этапов берём из DOM,
+// а не из замеров, которые dnd-kit сделал в начале перетаскивания
+const detectCollisions: CollisionDetection = (args) => {
+  const pointer = args.pointerCoordinates;
+  if (!pointer) return [];
+  const { x, y } = pointer;
+
+  const stage = args.droppableContainers.find((c) => {
+    const rect = c.data.current?.type === "column" && c.node.current?.getBoundingClientRect();
+    return rect && x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  });
+  if (!stage) return [];
+
+  const columnId = stage.data.current?.columnId;
+  if (args.active.data.current?.columnId !== columnId) return [{ id: stage.id }];
+
+  // меряем от курсора: летящая карточка не масштабируется вместе с холстом
+  const measured = args.droppableRects.get(stage.id);
+  const live = stage.node.current!.getBoundingClientRect();
+  const left = x - (measured ? live.left - measured.left : 0);
+  const top = y - (measured ? live.top - measured.top : 0);
+  return closestCenter({
+    ...args,
+    collisionRect: { left, right: left, top, bottom: top, width: 0, height: 0 },
+    droppableContainers: args.droppableContainers.filter(
+      (c) => c.data.current?.type === "task" && c.data.current.columnId === columnId,
+    ),
+  });
+};
+
 interface Props {
   projectId: number;
 }
@@ -46,7 +77,8 @@ export const Board = ({ projectId }: Props) => {
   const [state, dispatch] = useReducer(boardReducer, initialState);
   const { columns, loading, error, adding, newColumnName } = state;
 
-  const [activeColumnId, setActiveColumnId] = useState<number | null>(null);
+  const [transitions, setTransitions] = useState<Transition[]>([]);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [onlyMine, setOnlyMine] = useState(false);
   const [searchParams] = useSearchParams();
   // ссылка вида /projects/1?task=5 (например, из «Моих задач») сразу открывает задачу
@@ -62,56 +94,40 @@ export const Board = ({ projectId }: Props) => {
     role?: "OWNER" | "MEMBER";
   } | null>(null);
 
-  const columnSensors = useBoardSensors(8);
-  const activeColumn = columns.find((c) => c.id === activeColumnId) ?? null;
+  const sensors = useBoardSensors(5);
+  // перерисовка заставляет dnd-kit заново найти этап под курсором
+  const [, refreshTarget] = useReducer((n: number) => n + 1, 0);
+  useProjectRoom(projectId);
 
   useEffect(() => {
     getOneProjectApi(projectId).then(setProject).catch(console.error);
   }, [projectId]);
 
-  const loadColumns = useCallback(async () => {
-    try {
-      dispatch({ type: "SET_LOADING", payload: true });
-      const res = await getColumnsApi(projectId);
-      const columnsData = Array.isArray(res) ? res : res.data || [];
-
-      const columnsWithTasks = await Promise.all(
-        columnsData.map(async (col: Column) => {
-          try {
-            const tasksRes = await getTasksApi(projectId, col.id);
-            const tasks = Array.isArray(tasksRes) ? tasksRes : tasksRes.data || [];
-            return {
-              ...col,
-              tasks: tasks.sort((a: Task, b: Task) => a.position - b.position),
-            };
-          } catch (error) {
-            console.error(`Failed to load tasks for column ${col.id}:`, error);
-            return { ...col, tasks: [] };
-          }
-        }),
-      );
-
-      dispatch({ type: "SET_COLUMNS", payload: columnsWithTasks });
-      dispatch({ type: "SET_ERROR", payload: null });
-    } catch (error) {
-      console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось загрузить колонки" });
-      dispatch({ type: "SET_COLUMNS", payload: [] });
-    } finally {
-      dispatch({ type: "SET_LOADING", payload: false });
-    }
-  }, [projectId]);
+  // silent — обновить данные, не размонтируя холст
+  const loadBoard = useCallback(
+    async (silent = false) => {
+      try {
+        if (!silent) dispatch({ type: "SET_LOADING", payload: true });
+        const [board, links] = await Promise.all([
+          getBoardApi(projectId),
+          getTransitionsApi(projectId),
+        ]);
+        dispatch({ type: "SET_COLUMNS", payload: board });
+        setTransitions(links);
+        if (!silent) dispatch({ type: "SET_ERROR", payload: null });
+      } catch (error) {
+        console.error(error);
+        dispatch({ type: "SET_ERROR", payload: "Не удалось загрузить доску" });
+      } finally {
+        dispatch({ type: "SET_LOADING", payload: false });
+      }
+    },
+    [projectId],
+  );
 
   useEffect(() => {
-    loadColumns();
-  }, [loadColumns]);
-
-  useEffect(() => {
-    socket.emit("join-project", projectId);
-    return () => {
-      socket.emit("leave-project", projectId);
-    };
-  }, [projectId]);
+    loadBoard();
+  }, [loadBoard]);
 
   useEffect(() => {
     const handleTaskCreated = (task: Task) => {
@@ -161,6 +177,12 @@ export const Board = ({ projectId }: Props) => {
       dispatch({ type: "REORDER_COLUMNS", payload: reorderedColumns });
     };
 
+    const handleLayout = (positions: StagePosition[]) => {
+      dispatch({ type: "SET_LAYOUT", payload: positions });
+    };
+
+    socket.on("transitions-changed", setTransitions);
+    socket.on("columns-layout", handleLayout);
     socket.on("task-created", handleTaskCreated);
     socket.on("task-updated", handleTaskUpdated);
     socket.on("task-deleted", handleTaskDeleted);
@@ -172,6 +194,8 @@ export const Board = ({ projectId }: Props) => {
     socket.on("tasks-updated", handleTasksUpdated);
 
     return () => {
+      socket.off("transitions-changed", setTransitions);
+      socket.off("columns-layout", handleLayout);
       socket.off("task-created", handleTaskCreated);
       socket.off("task-updated", handleTaskUpdated);
       socket.off("task-deleted", handleTaskDeleted);
@@ -200,50 +224,49 @@ export const Board = ({ projectId }: Props) => {
     };
   }, []);
 
-  const handleColumnDragStart = (event: DragStartEvent) => {
-    setActiveColumnId(event.active.id as number);
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    setActiveTask(columns.flatMap((c) => c.tasks).find((t) => t.id === active.id) ?? null);
   };
 
-  const handleColumnDragEnd = async (event: DragEndEvent) => {
-    setActiveColumnId(null);
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
+  const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    setActiveTask(null);
+    if (!over) return;
 
-    const oldIndex = columns.findIndex((c) => c.id === active.id);
-    const newIndex = columns.findIndex((c) => c.id === over.id);
-    const newColumns = arrayMove(columns, oldIndex, newIndex);
-    
-    dispatch({ type: "SET_COLUMNS", payload: newColumns });
+    const taskId = Number(active.id);
+    const fromId = Number(active.data.current?.columnId);
+    const toId = Number(over.data.current?.columnId);
 
-    try {
-      await reorderColumnsApi(
-        projectId,
-        newColumns.map((c, idx) => ({ id: c.id, position: idx + 1 })),
-      );
-    } catch (error) {
-      console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось сохранить порядок колонок" });
+    if (fromId !== toId) {
+      if (!canMove(transitions, fromId, toId)) {
+        toast.error("Между этими этапами нет стрелки — процесс не разрешает переход");
+        return;
+      }
+      dispatch({ type: "MOVE_TASK", payload: { taskId, fromId, toId } });
+      try {
+        await updateTaskMetaApi(projectId, taskId, { columnId: toId });
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Не удалось перенести задачу"));
+        await loadBoard(true);
+      }
+      return;
     }
-  };
 
-  const handleTaskDragEnd = async (
-    event: DragEndEvent,
-    columnId: number,
-    newPosition: number,
-  ) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
+    const tasks = columns.find((c) => c.id === fromId)?.tasks ?? [];
+    const oldIndex = tasks.findIndex((t) => t.id === taskId);
+    const newIndex = tasks.findIndex((t) => t.id === over.id);
+    if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;
 
+    const reordered = arrayMove(tasks, oldIndex, newIndex).map((task, idx) => ({
+      ...task,
+      position: idx + 1,
+    }));
+    dispatch({ type: "REORDER_TASKS", payload: { columnId: fromId, tasks: reordered } });
     try {
-      await reorderTaskApi(projectId, columnId, active.id as number, newPosition);
+      await reorderTaskApi(projectId, fromId, taskId, newIndex + 1);
     } catch (error) {
-      console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось сохранить порядок задач" });
+      toast.error(getErrorMessage(error, "Не удалось сохранить порядок задач"));
+      await loadBoard(true);
     }
-  };
-
-  const handleTaskOrderChange = (columnId: number, updatedTasks: Task[]) => {
-    dispatch({ type: "REORDER_TASKS", payload: { columnId, tasks: updatedTasks } });
   };
 
   const handleAddColumn = async () => {
@@ -257,36 +280,87 @@ export const Board = ({ projectId }: Props) => {
       dispatch({ type: "SET_ERROR", payload: null });
     } catch (error) {
       console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось создать колонку" });
+      dispatch({ type: "SET_ERROR", payload: "Не удалось создать этап" });
     }
   };
 
-  const handleDeleteColumn = async (columnId: number) => {
+  const handleDeleteColumn = useCallback(async (columnId: number) => {
     try {
       dispatch({ type: "SET_ERROR", payload: null });
       dispatch({ type: "DELETE_COLUMN", payload: columnId });
       await deleteColumnApi(projectId, columnId);
     } catch (error) {
       console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось удалить колонку" });
-      await loadColumns();
+      dispatch({ type: "SET_ERROR", payload: "Не удалось удалить этап" });
+      await loadBoard(true);
     }
-  };
+  }, [projectId, loadBoard]);
 
-  const handleUpdateColumn = async (columnId: number, newName: string) => {
+  const handleUpdateColumn = useCallback(async (columnId: number, newName: string) => {
     try {
       dispatch({ type: "SET_ERROR", payload: null });
       await updateColumnApi(projectId, columnId, newName);
       dispatch({ type: "UPDATE_COLUMN", payload: { id: columnId, name: newName } });
     } catch (error) {
       console.error(error);
-      dispatch({ type: "SET_ERROR", payload: "Не удалось обновить колонку" });
+      dispatch({ type: "SET_ERROR", payload: "Не удалось обновить этап" });
       throw error;
+    }
+  }, [projectId]);
+
+  const handleTaskDelete = useCallback(
+    async (columnId: number, taskId: number) => {
+      await deleteTaskApi(projectId, columnId, taskId);
+    },
+    [projectId],
+  );
+
+  const handlers = useMemo(
+    () => ({
+      onDelete: handleDeleteColumn,
+      onUpdate: handleUpdateColumn,
+      onTaskDelete: handleTaskDelete,
+    }),
+    [handleDeleteColumn, handleUpdateColumn, handleTaskDelete],
+  );
+
+  const handleConnect = async (fromId: number, toId: number) => {
+    try {
+      await createTransitionApi(projectId, fromId, toId);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Не удалось провести стрелку"));
     }
   };
 
-  const handleTaskDelete = async (columnId: number, taskId: number) => {
-    await deleteTaskApi(projectId, columnId, taskId);
+  const handleRenameTransition = useCallback(
+    async (id: number, label: string) => {
+      try {
+        await updateTransitionApi(projectId, id, label);
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Не удалось подписать стрелку"));
+      }
+    },
+    [projectId],
+  );
+
+  const handleRemoveTransition = useCallback(
+    async (id: number) => {
+      try {
+        await deleteTransitionApi(projectId, id);
+      } catch (error) {
+        toast.error(getErrorMessage(error, "Не удалось удалить стрелку"));
+      }
+    },
+    [projectId],
+  );
+
+  const handleLayoutChange = async (positions: StagePosition[]) => {
+    dispatch({ type: "SET_LAYOUT", payload: positions });
+    try {
+      await saveLayoutApi(projectId, positions);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Не удалось сохранить расположение"));
+    }
   };
 
   const handleAddClick = (e: React.MouseEvent) => {
@@ -348,38 +422,35 @@ export const Board = ({ projectId }: Props) => {
           myId: user?.id ?? null,
           members,
           columns,
+          transitions,
+          dragFrom: activeTask?.columnId ?? null,
           onlyMine,
           reportError: (message) => dispatch({ type: "SET_ERROR", payload: message }),
           openTask: setOpenTaskId,
         }}
       >
         <DndContext
-          sensors={columnSensors}
-          collisionDetection={closestCenter}
-          onDragStart={handleColumnDragStart}
-          onDragEnd={handleColumnDragEnd}
-          onDragCancel={() => setActiveColumnId(null)}
+          sensors={sensors}
+          collisionDetection={detectCollisions}
+          // прокручиваем только список задач: сдвиг страницы уводит холст из-под курсора
+          autoScroll={{ canScroll: (el) => el.classList.contains("tasks") }}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+          onDragCancel={() => setActiveTask(null)}
         >
-          <SortableContext
-            items={columns.map((c) => c.id)}
-            strategy={horizontalListSortingStrategy}
-          >
-            <div className="board-columns">
-              {columns.map((column) => (
-                <ColumnComponent
-                  key={column.id}
-                  column={column}
-                  projectId={projectId}
-                  onDelete={handleDeleteColumn}
-                  onUpdate={handleUpdateColumn}
-                  onTaskDelete={handleTaskDelete}
-                  onTaskDragEnd={handleTaskDragEnd}
-                  onTaskOrderChange={handleTaskOrderChange}
-                />
-              ))}
-
+          <div className="flow-wrap">
+            <ProcessCanvas
+              columns={columns}
+              transitions={transitions}
+              handlers={handlers}
+              onConnect={handleConnect}
+              onRename={handleRenameTransition}
+              onRemove={handleRemoveTransition}
+              onLayout={handleLayoutChange}
+              onPan={refreshTarget}
+            >
               {adding ? (
-                <div className="add-column-form glass">
+                <div className="add-column-form panel">
                   <input
                     className="input"
                     type="text"
@@ -391,7 +462,7 @@ export const Board = ({ projectId }: Props) => {
                       if (e.key === "Enter") handleAddColumn();
                       if (e.key === "Escape") handleCancelAdd(e);
                     }}
-                    placeholder="Название колонки"
+                    placeholder="Название этапа"
                     autoFocus
                   />
                   <div className="add-column-actions">
@@ -410,19 +481,19 @@ export const Board = ({ projectId }: Props) => {
                 </div>
               ) : (
                 <button
-                  className="add-column-btn"
+                  className="btn btn-sm btn-primary"
                   onClick={handleAddClick}
                   type="button"
                 >
-                  <PlusIcon /> Добавить колонку
+                  <PlusIcon width={16} height={16} /> Добавить этап
                 </button>
               )}
-            </div>
-          </SortableContext>
+            </ProcessCanvas>
+          </div>
 
           {createPortal(
-            <DragOverlay dropAnimation={dropAnimation} modifiers={[restrictToHorizontalAxis]}>
-              {activeColumn ? <ColumnOverlay column={activeColumn} /> : null}
+            <DragOverlay dropAnimation={dropAnimation}>
+              {activeTask ? <TaskCardOverlay task={activeTask} /> : null}
             </DragOverlay>,
             document.body,
           )}

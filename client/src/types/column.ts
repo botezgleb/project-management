@@ -6,6 +6,8 @@ export interface Column {
   name: string;
   projectId: number;
   position: number;
+  x?: number | null;
+  y?: number | null;
   isDone?: boolean;
   responsibleId?: number | null;
   responsible?: PublicUser | null;

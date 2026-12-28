@@ -53,6 +53,32 @@ export const boardReducer = (
         })),
       };
 
+    case "SET_LAYOUT": {
+      const byId = new Map(action.payload.map((p) => [p.id, p]));
+      return {
+        ...state,
+        columns: state.columns.map((col) => {
+          const p = byId.get(col.id);
+          return p ? { ...col, x: p.x, y: p.y } : col;
+        }),
+      };
+    }
+
+    // оптимистичный перенос: точные позиции пришлёт сервер
+    case "MOVE_TASK": {
+      const { taskId, fromId, toId } = action.payload;
+      const task = state.columns.find((c) => c.id === fromId)?.tasks.find((t) => t.id === taskId);
+      if (!task) return state;
+      return {
+        ...state,
+        columns: state.columns.map((col) => {
+          if (col.id === fromId) return { ...col, tasks: col.tasks.filter((t) => t.id !== taskId) };
+          if (col.id === toId) return { ...col, tasks: [...col.tasks, { ...task, columnId: toId }] };
+          return col;
+        }),
+      };
+    }
+
     case "ADD_TASK":
       return {
         ...state,

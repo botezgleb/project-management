@@ -9,6 +9,7 @@ import {
 import { getIO, notifyUser } from "../socket/socket";
 import { prisma } from "../utils/prisma";
 import { emitColumnTasks, emitTaskUpdates } from "./taskEvents";
+import { emitTransitions } from "./transition.service";
 import { assertProjectMember, getProjectBrief, toPositiveInt } from "./projectGuards";
 
 export const createColumnService = async (projectId: number, name: string) => {
@@ -63,6 +64,21 @@ export const updateColumnService = async (
 
   if (Object.keys(data).length === 0) {
     throw new Error("Нет данных для обновления");
+  }
+
+  // «Готово» закрывает все задачи этапа, поэтому они не должны ждать задачи из других этапов
+  if (data.isDone === true) {
+    const blocked = await prisma.task.findFirst({
+      where: {
+        columnId,
+        completed: false,
+        blockedBy: { some: { dependsOn: { completed: false, columnId: { not: columnId } } } },
+      },
+      select: { title: true },
+    });
+    if (blocked) {
+      throw new Error(`Задача «${blocked.title}» ещё ждёт другие задачи — этап нельзя сделать финальным`);
+    }
   }
 
   const updatedColumn = await updateColumn(columnId, projectId, data);
@@ -148,6 +164,8 @@ export const deleteColumnService = async (
   const io = getIO();
 
   io.to(`project-${projectId}`).emit("column-deleted", deletedColumn);
+  // стрелки удалились каскадом
+  await emitTransitions(projectId);
 
   return deletedColumn;
 };

@@ -1,99 +1,58 @@
-import React, { useState } from "react";
-import { createPortal } from "react-dom";
-import {
-  DndContext,
-  DragOverlay,
-  closestCenter,
-  type DragEndEvent,
-  type DragStartEvent,
-} from "@dnd-kit/core";
-import { restrictToVerticalAxis } from "@dnd-kit/modifiers";
-import {
-  arrayMove,
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { useState } from "react";
+import { useDroppable } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { createTaskApi } from "../../services/api/tasks.api";
-import TaskCard, { TaskCardBody, TaskCardOverlay } from "./TaskCard";
-import { SORT_TRANSITION, dropAnimation, useBoardSensors } from "./dnd";
-import { CheckIcon, GripIcon, PlusIcon } from "../ui/Icons";
+import TaskCard from "./TaskCard";
+import { toast } from "sonner";
+import { canMove } from "../../utils/flow";
+import { CheckIcon, PlusIcon } from "../ui/Icons";
 import { ColumnMenu } from "./ColumnMenu";
 import { useBoard } from "../../hooks/useBoard";
-import { getInitials } from "../../utils/user";
+import { getErrorMessage, getInitials } from "../../utils/user";
 import type { Column } from "../../types/column";
 import type { Task } from "../../types/task";
 import "../../css/Column.css";
 
-interface Props {
-  column: Column & { tasks: Task[] };
-  projectId: number;
+export interface ColumnHandlers {
   onDelete: (columnId: number) => Promise<void>;
   onUpdate: (columnId: number, newName: string) => Promise<void>;
   onTaskDelete: (columnId: number, taskId: number) => Promise<void>;
-  onTaskDragEnd: (event: DragEndEvent, columnId: number, newPosition: number) => void;
-  onTaskOrderChange: (columnId: number, updatedTasks: Task[]) => void;
 }
 
-// превью колонки, которое «летит» за курсором
-export const ColumnOverlay = ({ column }: { column: Column & { tasks: Task[] } }) => (
-  <div className="column drag-overlay-item">
-    <div className="column-header">
-      <span className="column-grip" aria-hidden>
-        <GripIcon />
-      </span>
-      <h3>{column.name}</h3>
-      <span className="column-count">{column.tasks.length}</span>
-    </div>
-    <div className="tasks">
-      {column.tasks.slice(0, 6).map((task) => (
-        <div key={task.id} className="task-card">
-          <TaskCardBody task={task} />
-        </div>
-      ))}
-      {column.tasks.length === 0 && <div className="tasks-empty">Нет задач</div>}
-    </div>
-  </div>
-);
+interface Props extends ColumnHandlers {
+  column: Column & { tasks: Task[] };
+}
 
 export default function ColumnComponent({
   column,
-  projectId,
   onDelete,
   onUpdate,
   onTaskDelete,
-  onTaskDragEnd,
-  onTaskOrderChange,
 }: Props) {
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState(column.name);
   const [adding, setAdding] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDescription, setNewTaskDescription] = useState("");
-  const [activeTaskId, setActiveTaskId] = useState<number | null>(null);
-
-  const taskSensors = useBoardSensors(5);
-  const { onlyMine, myId } = useBoard();
+  const { projectId, transitions, dragFrom, onlyMine, myId } = useBoard();
 
   // фильтр «Только мои»: перетаскивание выключаем, позиции считаются по полному списку
   const visibleTasks = onlyMine
     ? column.tasks.filter((t) => t.assignees.some((a) => a.id === myId))
     : column.tasks;
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({
-      id: column.id,
-      disabled: isEditing || adding,
-      transition: SORT_TRANSITION,
-    });
+  const { setNodeRef, isOver } = useDroppable({
+    id: `column-${column.id}`,
+    data: { type: "column", columnId: column.id },
+  });
 
-  const style: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
-    transition,
-  };
-
-  const activeTask = column.tasks.find((t) => t.id === activeTaskId) ?? null;
+  // пока тащат задачу, показываем, куда её пускает процесс
+  const dropClass =
+    dragFrom === null || dragFrom === column.id
+      ? ""
+      : canMove(transitions, dragFrom, column.id)
+        ? `drop-allowed ${isOver ? "drop-over" : ""}`
+        : "drop-denied";
 
   const handleAddTask = async () => {
     if (!newTaskTitle.trim()) return;
@@ -103,29 +62,8 @@ export default function ColumnComponent({
       setNewTaskDescription("");
       setAdding(false);
     } catch (error) {
-      console.error(error);
+      toast.error(getErrorMessage(error, "Не удалось создать задачу"));
     }
-  };
-
-  const handleTaskDragStart = (event: DragStartEvent) => {
-    setActiveTaskId(event.active.id as number);
-  };
-
-  const handleTaskDragEnd = (event: DragEndEvent) => {
-    setActiveTaskId(null);
-
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const oldIndex = column.tasks.findIndex((t) => t.id === active.id);
-    const newIndex = column.tasks.findIndex((t) => t.id === over.id);
-
-    const tasksWithPositions = arrayMove(column.tasks, oldIndex, newIndex).map(
-      (task, idx) => ({ ...task, position: idx + 1 }),
-    );
-
-    onTaskOrderChange(column.id, tasksWithPositions);
-    onTaskDragEnd(event, column.id, tasksWithPositions[newIndex].position);
   };
 
   const handleUpdateColumn = async () => {
@@ -140,17 +78,12 @@ export default function ColumnComponent({
   return (
     <div
       ref={setNodeRef}
-      style={style}
-      className={`column glass ${isDragging ? "is-placeholder" : ""} ${column.isDone ? "is-done-column" : ""}`}
+      className={`column panel ${dropClass}`}
     >
       <div
-        className={`column-header ${isEditing ? "" : "is-draggable"}`}
-        {...attributes}
-        {...listeners}
+        className={`column-header ${isEditing ? "nodrag" : "is-draggable"}`}
       >
-        <span className="column-grip" aria-hidden>
-          <GripIcon />
-        </span>
+        <span className="column-station" aria-hidden />
 
         {isEditing ? (
           <input
@@ -169,14 +102,14 @@ export default function ColumnComponent({
           <>
             <h3 onDoubleClick={() => setIsEditing(true)}>{column.name}</h3>
             {column.isDone && (
-              <span className="column-done-badge" title="Колонка «Готово»: задачи здесь выполнены">
-                <CheckIcon />
+              <span className="badge badge-success" title="Задачи на этом этапе считаются выполненными">
+                <CheckIcon width={14} height={14} /> финал
               </span>
             )}
             <span className="column-count">
               {onlyMine ? `${visibleTasks.length}/${column.tasks.length}` : column.tasks.length}
             </span>
-            <div className="column-actions" onPointerDown={(e) => e.stopPropagation()}>
+            <div className="column-actions nodrag">
               {column.responsible && (
                 <span
                   className="avatar column-responsible"
@@ -189,7 +122,7 @@ export default function ColumnComponent({
                 column={column}
                 onRename={() => setIsEditing(true)}
                 onDelete={() => {
-                  if (window.confirm(`Удалить колонку «${column.name}» вместе с задачами?`)) {
+                  if (window.confirm(`Удалить этап «${column.name}» вместе с задачами?`)) {
                     onDelete(column.id);
                   }
                 }}
@@ -199,38 +132,18 @@ export default function ColumnComponent({
         )}
       </div>
 
-      <div className="tasks">
-        <DndContext
-          sensors={taskSensors}
-          collisionDetection={closestCenter}
-          onDragStart={handleTaskDragStart}
-          onDragEnd={handleTaskDragEnd}
-          onDragCancel={() => setActiveTaskId(null)}
-        >
-          <SortableContext
-            items={column.tasks.map((t) => t.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {visibleTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                columnId={column.id}
-                onDelete={onTaskDelete}
-                dragDisabled={onlyMine}
-              />
-            ))}
-          </SortableContext>
-
-          {/* портал в body: у стеклянной колонки есть backdrop-filter,
-              который ломает position: fixed у оверлея */}
-          {createPortal(
-            <DragOverlay dropAnimation={dropAnimation} modifiers={[restrictToVerticalAxis]}>
-              {activeTask ? <TaskCardOverlay task={activeTask} /> : null}
-            </DragOverlay>,
-            document.body,
-          )}
-        </DndContext>
+      <div className={`tasks ${visibleTasks.length > 4 ? "nowheel" : ""}`}>
+        <SortableContext items={column.tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          {visibleTasks.map((task) => (
+            <TaskCard
+              key={task.id}
+              task={task}
+              columnId={column.id}
+              onDelete={onTaskDelete}
+              dragDisabled={onlyMine}
+            />
+          ))}
+        </SortableContext>
 
         {visibleTasks.length === 0 && !adding && (
           <div className="tasks-empty">{onlyMine ? "Ваших задач нет" : "Нет задач"}</div>

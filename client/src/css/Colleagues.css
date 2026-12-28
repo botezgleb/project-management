@@ -15,17 +15,17 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: fade-up var(--dur-slow) var(--ease-out) both;
 }
 
 .colleagues-card + .colleagues-card {
-  animation-delay: 60ms;
 }
 
 .colleagues-card h3 {
-  font-size: 20px;
-  font-weight: 680;
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 /* search */
@@ -48,9 +48,9 @@
   width: 100%;
   height: 46px;
   padding: 0 16px 0 42px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--separator);
-  background: var(--glass-bg-strong);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
   font-size: 15px;
   outline: none;
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur) ease;
@@ -58,7 +58,7 @@
 
 .colleagues-search input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .colleagues-muted {
@@ -86,7 +86,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   padding: 3px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--fill);
 }
 
@@ -96,11 +96,9 @@
   bottom: 3px;
   left: 3px;
   width: calc((100% - 6px) / 3);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-strong);
-  box-shadow: 0 3px 8px rgba(16, 24, 64, 0.12), 0 1px 1px rgba(16, 24, 64, 0.06),
-    var(--glass-highlight);
-  transition: transform 380ms var(--ease-spring);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  transition: transform 380ms var(--ease-out);
 }
 
 .colleagues-tabs button {
@@ -114,10 +112,10 @@
   border: none;
   background: transparent;
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   transition: color var(--dur) ease;
 }
 
@@ -129,10 +127,10 @@
   min-width: 20px;
   height: 18px;
   padding: 0 6px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--fill);
-  font-size: 11px;
-  font-weight: 650;
+  font-size: 13px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -140,7 +138,7 @@
 
 .colleagues-tabs button span.highlight {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* list */
@@ -177,7 +175,7 @@
 }
 
 .colleague-name {
-  font-weight: 590;
+  font-weight: 600;
   font-size: 15px;
   color: var(--text);
   white-space: nowrap;
@@ -210,12 +208,12 @@ a.colleague-name:hover {
 .colleague-btn {
   height: 32px;
   padding: 0 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: none;
-  background: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 13px;
-  font-weight: 590;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out),
@@ -223,7 +221,7 @@ a.colleague-name:hover {
 }
 
 .colleague-btn:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--primary-hover);
 }
 
 .colleague-btn:active:not(:disabled) {
@@ -246,7 +244,7 @@ a.colleague-name:hover {
 
 .colleague-btn.danger:hover:not(:disabled) {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .colleague-btn:disabled {
@@ -259,10 +257,10 @@ a.colleague-name:hover {
   padding: 0 10px;
   display: inline-flex;
   align-items: center;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--success-soft);
   color: var(--success);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 

@@ -116,7 +116,7 @@ export const ProjectMembers = ({ projectId, myRole }: Props) => {
 
   return (
     <>
-      <button className="btn btn-glass members-trigger" onClick={() => setIsOpen(true)}>
+      <button className="btn members-trigger" onClick={() => setIsOpen(true)}>
         <span className="members-avatars">
           {members.slice(0, 3).map((m) => (
             <span key={m.id} className="avatar members-avatar-sm" title={m.name}>
@@ -131,7 +131,7 @@ export const ProjectMembers = ({ projectId, myRole }: Props) => {
       {/* портал: шапка доски анимирована (transform), а это ломает position: fixed */}
       {isOpen && createPortal(
         <div className="members-overlay" onClick={() => setIsOpen(false)}>
-          <div className="members-panel glass" onClick={(e) => e.stopPropagation()}>
+          <div className="members-panel panel" onClick={(e) => e.stopPropagation()}>
             <div className="members-panel-header">
               <h2>Участники</h2>
               <button className="icon-btn members-close" onClick={() => setIsOpen(false)} aria-label="Закрыть">

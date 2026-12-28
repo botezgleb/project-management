@@ -1,166 +1,32 @@
+/* доска занимает рабочую область целиком, холст идёт от края до края */
 .board.page {
   max-width: none;
-  padding-left: 32px;
-  padding-right: 32px;
+  height: var(--app-height);
+  min-height: 560px;
+  flex: none;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
 
-.board-header .page-subtitle {
+.board-header.page-header {
+  align-items: center;
+  padding: 18px 24px 0;
+  margin-bottom: 14px;
+}
+
+.board .page-title {
+  font-size: 21px;
+}
+
+.board .page-subtitle {
+  margin-top: 2px;
   max-width: 720px;
+  font-size: 14px;
 }
 
 .board-alert {
-  margin-bottom: 16px;
-  max-width: 640px;
-}
-
-.board-columns {
-  display: flex;
-  gap: 18px;
-  align-items: flex-start;
-  overflow-x: auto;
-  padding: 6px 4px 28px;
-  margin: 0 -4px;
-  min-height: 60vh;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--fill-hover) transparent;
-}
-
-.board-columns::-webkit-scrollbar {
-  height: 8px;
-}
-
-.board-columns::-webkit-scrollbar-thumb {
-  background: var(--fill-hover);
-  border-radius: 999px;
-}
-
-.add-column-btn {
-  flex-shrink: 0;
-  width: 300px;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--radius-lg);
-  border: 1.5px dashed var(--separator);
-  background: var(--glass-bg-subtle);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  color: var(--text-secondary);
-  font-size: 15px;
-  font-weight: 590;
-  cursor: pointer;
-  transition: background var(--dur) ease, color var(--dur) ease,
-    border-color var(--dur) ease, transform var(--dur-fast) var(--ease-out);
-}
-
-.add-column-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-.add-column-btn:hover {
-  background: var(--glass-bg);
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
-}
-
-.add-column-btn:active {
-  transform: scale(0.98);
-}
-
-.add-column-form {
-  flex-shrink: 0;
-  width: 300px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  animation: pop-in var(--dur) var(--ease-spring) both;
-}
-
-.add-column-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* ============================================================
-   Drag overlay: «подъём» и «приземление»
-   ============================================================ */
-.column.drag-overlay-item,
-.task-card.drag-overlay-item {
-  cursor: grabbing;
-  animation: dnd-lift 240ms var(--ease-spring) forwards;
-  will-change: transform;
-}
-
-.column.drag-overlay-item {
-  --lift-rotate: 1.5deg;
-  background: var(--glass-bg-strong);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--glass-border);
-}
-
-.task-card.drag-overlay-item {
-  --lift-rotate: 2.5deg;
-  background: var(--card-bg-hover);
-}
-
-.column.drag-overlay-item.is-dropping,
-.task-card.drag-overlay-item.is-dropping {
-  animation: dnd-settle 360ms var(--ease-out) forwards;
-}
-
-@keyframes dnd-lift {
-  from {
-    transform: scale(1) rotate(0deg);
-    box-shadow: var(--glass-shadow), var(--glass-highlight);
-  }
-  to {
-    transform: scale(1.04) rotate(var(--lift-rotate));
-    box-shadow: var(--glass-shadow-lg), var(--glass-highlight);
-  }
-}
-
-@keyframes dnd-settle {
-  from {
-    transform: scale(1.04) rotate(var(--lift-rotate));
-    box-shadow: var(--glass-shadow-lg), var(--glass-highlight);
-  }
-  to {
-    transform: scale(1) rotate(0deg);
-    box-shadow: var(--glass-shadow), var(--glass-highlight);
-  }
-}
-
-body:has(.drag-overlay-item) {
-  cursor: grabbing;
-}
-
-@media (max-width: 640px) {
-  .board.page {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
-
-  .add-column-btn,
-  .add-column-form {
-    width: 82vw;
-  }
-}
-
-/* ============================================================
-   Toolbar: вкладки проекта + фильтр
-   ============================================================ */
-.board-header.page-header {
-  margin-bottom: 18px;
+  margin: 0 24px 14px;
 }
 
 .board-toolbar {
@@ -169,6 +35,49 @@ body:has(.drag-overlay-item) {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 18px;
-  animation: fade-up var(--dur-slow) var(--ease-out) 60ms both;
+  padding: 0 24px 14px;
+}
+
+.add-column-form {
+  width: 300px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.add-column-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* карточка в руке: приподнята, при отпускании опускается */
+.task-card.drag-overlay-item {
+  cursor: grabbing;
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 2px var(--accent), var(--shadow-lg);
+  transform: rotate(1.5deg);
+  transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) ease;
+}
+
+.task-card.drag-overlay-item.is-dropping {
+  transform: none;
+  box-shadow: none;
+}
+
+body:has(.drag-overlay-item) {
+  cursor: grabbing;
+}
+
+@media (max-width: 640px) {
+  .board-header.page-header {
+    padding: 16px 16px 0;
+  }
+
+  .board-toolbar {
+    padding: 0 16px 12px;
+  }
 }

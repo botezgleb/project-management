@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
+import { canMove } from "../../utils/flow";
 import { useBoard } from "../../hooks/useBoard";
 import { socket } from "../../socket/socket";
 import { deleteTaskApi, updateTaskApi } from "../../services/api/tasks.api";
@@ -32,7 +33,7 @@ interface Props {
 }
 
 export default function TaskModal({ taskId, onClose }: Props) {
-  const { projectId, columns, members, myId } = useBoard();
+  const { projectId, columns, transitions, members, myId } = useBoard();
 
   // задача берётся из состояния доски — оно обновляется по сокету
   const task = useMemo(
@@ -161,7 +162,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
   return createPortal(
     <div className="modal-backdrop" onClick={onClose}>
       <div
-        className="modal-sheet glass task-modal"
+        className="modal-sheet panel task-modal"
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
@@ -232,7 +233,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
         {/* ---------- свойства ---------- */}
         <div className="task-props">
           <div className="task-prop">
-            <span className="task-prop-label">Колонка</span>
+            <span className="task-prop-label">Этап</span>
             <select
               className="task-select"
               value={task.columnId}
@@ -244,7 +245,11 @@ export default function TaskModal({ taskId, onClose }: Props) {
               }
             >
               {columns.map((c) => (
-                <option key={c.id} value={c.id}>
+                <option
+                  key={c.id}
+                  value={c.id}
+                  disabled={!canMove(transitions, task.columnId, c.id)}
+                >
                   {c.name}
                   {c.isDone ? " ✓" : ""}
                 </option>

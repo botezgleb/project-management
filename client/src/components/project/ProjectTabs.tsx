@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
-import { BoardIcon, ChartIcon } from "../ui/Icons";
+import { BoardIcon, ChartIcon, LinkIcon } from "../ui/Icons";
 
-// сегментированный переключатель «Доска / Статистика»
+// сегментированный переключатель «Доска / Зависимости / Статистика»
 export const ProjectTabs = ({ projectId }: { projectId: number }) => (
   <nav className="segmented" aria-label="Разделы проекта">
     <NavLink
@@ -10,6 +10,12 @@ export const ProjectTabs = ({ projectId }: { projectId: number }) => (
       className={({ isActive }) => `segmented-item ${isActive ? "active" : ""}`}
     >
       <BoardIcon /> Доска
+    </NavLink>
+    <NavLink
+      to={`/projects/${projectId}/dependencies`}
+      className={({ isActive }) => `segmented-item ${isActive ? "active" : ""}`}
+    >
+      <LinkIcon /> Зависимости
     </NavLink>
     <NavLink
       to={`/projects/${projectId}/stats`}

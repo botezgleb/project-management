@@ -15,7 +15,7 @@ export const About = () => {
       <div className="page about-content">
       <div className="about-hero">
         <h1 className="page-title">
-          О <span>нас</span>
+          О нас
         </h1>
         <p>
           Мы создаем инструменты, которые помогают командам воплощать идеи в
@@ -23,13 +23,13 @@ export const About = () => {
         </p>
       </div>
 
-      <div className="about-mission glass">
+      <div className="about-mission panel">
         <div className="mission-content">
           <h2>
-            Наша <span>миссия</span>
+            Наша миссия
           </h2>
           <p>
-            NON SENSE родился из простой идеи: управление проектами не должно
+            NONSENSE родился из простой идеи: управление проектами не должно
             быть сложным. Мы верим, что лучшие результаты достигаются, когда
             технологии работают на вас, а не против вас.
           </p>
@@ -57,35 +57,35 @@ export const About = () => {
 
       <div className="about-team">
         <h2>
-          Команда <span>мечты</span>
+          Команда мечты
         </h2>
         <p className="team-description">
           За каждым продуктом стоят люди. Мы - небольшая, но страстная команда
           разработчиков, дизайнеров и энтузиастов, объединенных общей целью.
         </p>
         <div className="team-grid stagger">
-          <div className="team-member glass">
+          <div className="team-member panel">
             <div className="member-photo">
               <img src={walter} alt="" />
             </div>
             <h3>Владимир Белый</h3>
             <p>Основатель, Lead Developer</p>
           </div>
-          <div className="team-member glass">
+          <div className="team-member panel">
             <div className="member-photo">
               <img src={jesse} alt="" />
             </div>
             <h3>Евгений Розов</h3>
             <p>UX/UI Дизайнер</p>
           </div>
-          <div className="team-member glass">
+          <div className="team-member panel">
             <div className="member-photo">
               <img src={saul} alt="" />
             </div>
             <h3>Александр Добрый</h3>
             <p>Backend Developer</p>
           </div>
-          <div className="team-member glass">
+          <div className="team-member panel">
             <div className="member-photo">
               <img src={barsuk} alt="" />
             </div>
@@ -95,7 +95,7 @@ export const About = () => {
         </div>
       </div>
 
-      <div className="about-cta glass">
+      <div className="about-cta panel">
         <h2>Готовы начать?</h2>
         <p>
           Присоединяйтесь к сообществу NONSENSE и управляйте проектами с

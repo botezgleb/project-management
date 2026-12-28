@@ -1,7 +1,8 @@
 .members-trigger {
-  height: 44px;
-  padding: 0 16px 0 8px;
-  gap: 10px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  gap: 8px;
+  font-size: 14px;
 }
 
 .members-avatars {
@@ -9,11 +10,11 @@
 }
 
 .members-avatar-sm {
-  width: 28px;
-  height: 28px;
-  font-size: 11px;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
   margin-left: -8px;
-  border: 2px solid var(--glass-bg-strong);
+  border: 2px solid var(--surface-raised);
   box-shadow: none;
 }
 
@@ -29,9 +30,7 @@
   display: flex;
   justify-content: flex-end;
   padding: 12px;
-  background: rgba(10, 12, 20, 0.22);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--scrim);
   animation: fade-in var(--dur) ease both;
 }
 
@@ -40,13 +39,12 @@
   height: 100%;
   overflow-y: auto;
   border-radius: var(--radius-xl);
-  background: var(--glass-bg-strong);
-  box-shadow: var(--glass-shadow-lg), var(--glass-highlight);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-lg);
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  animation: members-slide 420ms var(--ease-spring) both;
 }
 
 @keyframes members-slide {
@@ -67,9 +65,11 @@
 }
 
 .members-panel-header h2 {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .members-close {
@@ -120,7 +120,7 @@
 
 .members-name {
   font-size: 15px;
-  font-weight: 590;
+  font-weight: 600;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -147,10 +147,10 @@
   padding: 0 9px;
   display: inline-flex;
   align-items: center;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--fill);
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -166,12 +166,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: none;
-  background: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 13px;
-  font-weight: 590;
+  font-weight: 600;
   cursor: pointer;
   transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
@@ -182,7 +182,7 @@
 }
 
 .members-btn:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--primary-hover);
 }
 
 .members-btn:active:not(:disabled) {
@@ -196,7 +196,7 @@
 
 .members-btn.danger:hover:not(:disabled) {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .members-btn:disabled {
@@ -205,7 +205,7 @@
 }
 
 .members-invite {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--border);
   padding-top: 18px;
   display: flex;
   flex-direction: column;
@@ -213,9 +213,11 @@
 }
 
 .members-invite h3 {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .members-muted {
@@ -224,7 +226,7 @@
 }
 
 .members-muted a {
-  font-weight: 590;
+  font-weight: 600;
 }
 
 @media (max-width: 520px) {

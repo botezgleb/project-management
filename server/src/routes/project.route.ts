@@ -30,12 +30,17 @@ import {
 import {
   addDependencyController,
   createSubtaskController,
+  createTransitionController,
   deleteSubtaskController,
+  deleteTransitionController,
   getProjectStatsController,
   getTaskDetailsController,
+  getTransitionsController,
   removeDependencyController,
+  saveLayoutController,
   updateSubtaskController,
   updateTaskMetaController,
+  updateTransitionController,
 } from "../controllers/workflow.controller";
 import {
   addMemberController,
@@ -115,6 +120,13 @@ router.delete(
   projectAccessMiddleware,
   removeDependencyController,
 );
+
+// схема процесса: стрелки между этапами и координаты
+router.get("/:projectId/transitions", authMiddleware, projectAccessMiddleware, getTransitionsController);
+router.post("/:projectId/transitions", authMiddleware, projectAccessMiddleware, createTransitionController);
+router.patch("/:projectId/transitions/:transitionId", authMiddleware, projectAccessMiddleware, updateTransitionController);
+router.delete("/:projectId/transitions/:transitionId", authMiddleware, projectAccessMiddleware, deleteTransitionController);
+router.patch("/:projectId/columns/layout", authMiddleware, projectAccessMiddleware, saveLayoutController);
 
 // колонки
 router.post(

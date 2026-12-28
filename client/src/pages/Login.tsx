@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { loginApi } from "../services/api/auth.api";
 import { useAuth } from "../hooks/useAuth";
 import { getErrorMessage } from "../utils/user";
-import logoPng from "../assets/logo.png";
+import { LogoMark } from "../components/ui/Logo";
 import "../css/Auth.css";
 
 export const Login = () => {
@@ -32,8 +32,8 @@ export const Login = () => {
 
   return (
     <div className="auth-page">
-      <form className="auth-card glass" onSubmit={handleSubmit}>
-        <img src={logoPng} alt="" className="auth-logo" />
+      <form className="auth-card panel" onSubmit={handleSubmit}>
+        <LogoMark size={48} />
         <h1>С возвращением</h1>
         <p className="auth-subtitle">Войдите, чтобы продолжить работу</p>
 

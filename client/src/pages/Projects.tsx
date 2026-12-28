@@ -183,7 +183,7 @@ export const Projects = () => {
       <div className="page-header">
         <div>
           <h1 className="page-title">
-            Your <span>Projects</span>
+            Проекты
           </h1>
           <p className="page-subtitle">
             {projects.length > 0
@@ -204,7 +204,7 @@ export const Projects = () => {
       )}
 
       {projects.length === 0 ? (
-        <div className="empty-state glass projects-empty">
+        <div className="empty-state panel projects-empty">
           <h2>У вас пока нет проектов</h2>
           <p>Создайте первый проект, чтобы начать работу</p>
           <button className="btn btn-primary btn-lg" onClick={openCreateModal}>
@@ -220,11 +220,14 @@ export const Projects = () => {
             return (
               <div
                 key={project.id}
-                className="project-card glass"
+                className="project-card panel"
                 onClick={() => navigate(`/projects/${project.id}`)}
               >
                 <div className="project-card-header">
-                  <div className="project-card-icon">
+                  <div
+                    className="line-tile"
+                    style={{ "--line": `var(--line-${(project.id % 6) + 1})` } as React.CSSProperties}
+                  >
                     {project.name.trim().charAt(0).toUpperCase() || "P"}
                   </div>
                   <div className="project-card-header-right">
@@ -283,7 +286,7 @@ export const Projects = () => {
       {isModalOpen && (
         <div className="modal-backdrop" onClick={closeModals}>
           <form
-            className="modal-sheet glass"
+            className="modal-sheet panel"
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
               e.preventDefault();

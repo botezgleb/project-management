@@ -27,13 +27,17 @@ NONSENSE — fullstack платформа для управления проек
   - OWNER
   - MEMBER
 
-### Kanban-доска
-- Создание колонок
-- Перемещение колонок
-- Drag-and-drop задач
-- Drag-and-drop колонок
-- Позиционирование элементов
-- Автоматическое обновление порядка
+### Доска-процесс
+- Этапы располагаются сверху вниз на холсте с зумом и мини-картой
+- Стрелки между этапами: ветвления, слияния, возвраты, подписи
+- Автоматическая раскладка схемы («Выровнять») и ручное расположение
+- Drag-and-drop задач внутри этапа и между этапами
+- Сервер разрешает переносить задачу только по стрелкам (если у этапа нет исходящих стрелок — в любой этап)
+
+### Зависимости задач
+- Граф «что кого ждёт» с защитой от циклов
+- Подсветка самой длинной цепочки незавершённых задач
+- Задачу нельзя завершить, пока не завершены блокирующие её задачи
 
 ### Управление задачами
 - Создание задач
@@ -45,12 +49,16 @@ NONSENSE — fullstack платформа для управления проек
 - Хранение автора задачи
 - Работа с позициями внутри колонок
 
+### Оформление
+- Светлая и тёмная темы: по умолчанию как в системе, выбор запоминается
+- Боковое меню и нейтральный интерфейс: цветом выделены только этапы процесса
+
 ### Realtime-функциональность
 - WebSocket соединение через Socket.IO
 - Realtime обновление доски
 - Синхронизация изменений между пользователями
 
-### Система друзей (пока не реализовано)
+### Система друзей
 - Поиск пользователей по username
 - Отправка заявок в друзья
 - Принятие и отклонение заявок
@@ -83,6 +91,7 @@ NONSENSE — fullstack платформа для управления проек
 - Axios
 - React Router DOM
 - DnD Kit
+- React Flow (@xyflow/react), dagre
 - Socket.IO Client
 
 ### База данных
@@ -180,9 +189,14 @@ npm run dev
   <img src="./screenshots/main2.png" width="800"/>
 </p>
 
-### Канбан-доска
+### Доска-процесс
 <p align="center">
-  <img src="./screenshots/board.png" width="800"/>
+  <img src="./screenshots/process.png" width="800"/>
+</p>
+
+### Карта зависимостей
+<p align="center">
+  <img src="./screenshots/dependencies.png" width="800"/>
 </p>
 
 ### Авторизация
@@ -225,20 +239,27 @@ npm run dev
 - `PATCH /columns/:id`
 - `DELETE /columns/:id`
 
+### Схема процесса
+- `GET /projects/:id/transitions`
+- `POST /projects/:id/transitions`
+- `PATCH /projects/:id/transitions/:transitionId`
+- `DELETE /projects/:id/transitions/:transitionId`
+- `PATCH /projects/:id/columns/layout`
+
 ### Задачи
 - `POST /tasks`
 - `PATCH /tasks/:id`
 - `DELETE /tasks/:id`
 - `PATCH /tasks/move`
 
-### Друзья (пока не реализовано)
+### Друзья
 - `POST /friends/request`
 - `POST /friends/accept/:requestId`
 - `POST /friends/reject/:requestId`
 - `GET /friends`
 - `GET /friends/incoming`
 
-### Пользователи (пока не реализовано)
+### Пользователи
 - `GET /users/search`
 
 ---
@@ -252,6 +273,9 @@ npm run dev
 - Column
 - Task
 - TaskAssignee
+- TaskDependency
+- Subtask
+- ColumnTransition
 - FriendRequest
 - Friendship
 - RefreshToken

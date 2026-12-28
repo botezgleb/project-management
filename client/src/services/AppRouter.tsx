@@ -10,6 +10,7 @@ import ProjectBoard from "../pages/ProjectBoard";
 import { Profile } from "../pages/Profile";
 import { UserProfile } from "../pages/UserProfile";
 import { ProjectStats } from "../pages/ProjectStats";
+import { ProjectDependencies } from "../pages/ProjectDependencies";
 import { MyTasks } from "../pages/MyTasks";
 import { Colleagues } from "../pages/Colleagues";
 
@@ -68,6 +69,14 @@ export const AppRouter = () => {
         element={
           <ProtectedRoute>
             <ProjectStats />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/projects/:projectId/dependencies"
+        element={
+          <ProtectedRoute>
+            <ProjectDependencies />
           </ProtectedRoute>
         }
       />

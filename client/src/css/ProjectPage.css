@@ -16,9 +16,10 @@
 }
 
 .project-error h2 {
-  font-size: 28px;
-  font-weight: 700;
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
+  font-size: 26px;
+  font-weight: 600;
 }
 
 .project-error p {

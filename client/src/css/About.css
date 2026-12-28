@@ -11,18 +11,16 @@
 }
 
 .about-hero {
-  text-align: center;
   padding-top: 40px;
-  animation: fade-up 600ms var(--ease-out) both;
 }
 
 .about-hero .page-title {
-  font-size: clamp(44px, 7vw, 80px);
+  font-size: clamp(40px, 6vw, 64px);
 }
 
 .about-hero p {
   max-width: 620px;
-  margin: 18px auto 0;
+  margin-top: 14px;
   font-size: clamp(17px, 2vw, 21px);
   color: var(--text-secondary);
 }
@@ -38,23 +36,17 @@
 
 .about-mission h2,
 .about-team h2 {
-  font-size: clamp(28px, 4vw, 40px);
-  font-weight: 700;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
   margin-bottom: 16px;
-}
-
-.about-mission h2 span,
-.about-team h2 span {
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 .mission-content p {
   color: var(--text-secondary);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.6;
 }
 
@@ -71,20 +63,16 @@
 .stat-item {
   padding: 18px 22px;
   border-radius: var(--radius-lg);
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
 }
 
 .stat-number {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
   font-size: 34px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-  background: var(--accent-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .stat-label {
@@ -92,15 +80,12 @@
   color: var(--text-secondary);
 }
 
-.about-team {
-  text-align: center;
-}
 
 .team-description {
   max-width: 640px;
-  margin: 0 auto 32px;
+  margin-bottom: 28px;
   color: var(--text-secondary);
-  font-size: 17px;
+  font-size: 15px;
 }
 
 .team-grid {
@@ -113,11 +98,6 @@
   border-radius: var(--radius-xl);
   padding: 14px 14px 20px;
   transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) ease;
-}
-
-.team-member:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--glass-shadow-lg), var(--glass-highlight);
 }
 
 .member-photo {
@@ -134,14 +114,12 @@
   transition: transform 600ms var(--ease-out);
 }
 
-.team-member:hover .member-photo img {
-  transform: scale(1.05);
-}
-
 .team-member h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
   font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .team-member p {
@@ -160,14 +138,16 @@
 }
 
 .about-cta h2 {
-  font-size: clamp(30px, 4.5vw, 48px);
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .about-cta p {
   color: var(--text-secondary);
-  font-size: 17px;
+  font-size: 15px;
   max-width: 520px;
   margin-bottom: 12px;
 }

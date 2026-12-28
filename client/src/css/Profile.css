@@ -16,11 +16,9 @@
 .profile-section {
   border-radius: var(--radius-xl);
   padding: 26px;
-  animation: fade-up var(--dur-slow) var(--ease-out) both;
 }
 
 .profile-main .profile-section:nth-child(2) {
-  animation-delay: 60ms;
 }
 
 .profile-card {
@@ -28,7 +26,7 @@
   flex-direction: column;
   gap: 20px;
   position: sticky;
-  top: calc(var(--nav-height) + 12px);
+  top: 24px;
 }
 
 .profile-avatar {
@@ -38,12 +36,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
-  font-weight: 650;
+  font-size: 24px;
+  font-weight: 600;
   color: #fff;
-  background: var(--accent-gradient);
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 12px 30px rgba(90, 90, 255, 0.3);
+  background: var(--avatar);
   align-self: center;
 }
 
@@ -53,15 +49,17 @@
 }
 
 .profile-identity h2 {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
   word-break: break-word;
 }
 
 .profile-username {
   margin-top: 2px;
-  font-size: 16px;
+  font-size: 15px;
   color: var(--text-secondary);
 }
 
@@ -73,7 +71,7 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-md);
-  background: var(--fill);
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -87,7 +85,7 @@
 }
 
 .profile-details > div + div {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--border);
 }
 
 .profile-details dt {
@@ -97,7 +95,7 @@
 
 .profile-details dd {
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 600;
   text-align: right;
   word-break: break-all;
 }
@@ -107,9 +105,9 @@
   height: 24px;
   align-items: center;
   padding: 0 10px;
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg-strong);
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -133,10 +131,10 @@
   height: 26px;
   align-items: center;
   padding: 0 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -153,19 +151,18 @@
 /* buttons */
 .profile-btn {
   height: 44px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: none;
-  background: var(--accent);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   font-size: 15px;
-  font-weight: 590;
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 30%, transparent);
   transition: background var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
 }
 
 .profile-btn:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: var(--primary-hover);
 }
 
 .profile-btn:active:not(:disabled) {
@@ -192,10 +189,10 @@
   border: none;
   color: var(--accent);
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 600;
   cursor: pointer;
   padding: 6px 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   transition: background var(--dur-fast) ease;
 }
 
@@ -219,7 +216,7 @@
 
 .profile-form label {
   font-size: 13px;
-  font-weight: 590;
+  font-weight: 600;
   color: var(--text-secondary);
   padding-left: 4px;
 }
@@ -229,8 +226,8 @@
   height: 44px;
   padding: 0 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--separator);
-  background: var(--glass-bg-strong);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
   font-size: 15px;
   outline: none;
   transition: border-color var(--dur-fast) ease, box-shadow var(--dur) ease;
@@ -238,7 +235,7 @@
 
 .profile-form input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
 .profile-form input:disabled {
@@ -247,7 +244,7 @@
 }
 
 .profile-form small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-tertiary);
   padding-left: 4px;
 }
@@ -262,7 +259,7 @@
   top: 50%;
   transform: translateY(-50%);
   color: var(--text-tertiary);
-  font-weight: 560;
+  font-weight: 600;
   pointer-events: none;
 }
 
@@ -290,9 +287,11 @@
 
 /* sections */
 .profile-section h3 {
-  font-size: 20px;
-  font-weight: 680;
+  font-family: var(--font-display);
   letter-spacing: -0.02em;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
   margin-bottom: 16px;
 }
 
@@ -316,9 +315,8 @@
 .profile-stat {
   padding: 16px 18px;
   border-radius: var(--radius-lg);
-  background: var(--glass-bg-strong);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-highlight);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -327,14 +325,12 @@
 
 .profile-stat:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(16, 24, 64, 0.08), var(--glass-highlight);
 }
 
 .profile-stat-value {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
@@ -348,7 +344,7 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-md);
-  background: var(--fill);
+  background: var(--card);
   overflow: hidden;
 }
 
@@ -363,7 +359,7 @@
 }
 
 .profile-projects li + li {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--border);
 }
 
 .profile-projects li:hover {
@@ -378,7 +374,7 @@
 }
 
 .profile-project-name {
-  font-weight: 590;
+  font-weight: 600;
   font-size: 15px;
 }
 
@@ -396,15 +392,15 @@
   display: inline-flex;
   align-items: center;
   padding: 0 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   color: var(--accent);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 .profile-project-role.member {
-  background: var(--glass-bg-strong);
+  background: var(--surface-raised);
   color: var(--text-secondary);
 }
 
@@ -418,18 +414,18 @@
 }
 
 .profile-error p {
-  font-size: 22px;
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
 .profile-error button {
   height: 40px;
   padding: 0 18px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: none;
   background: var(--fill);
-  font-weight: 590;
+  font-weight: 600;
   cursor: pointer;
 }
 

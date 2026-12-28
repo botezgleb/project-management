@@ -110,12 +110,12 @@ export const Profile = () => {
     <div className="page profile-page">
       <div className="page-header">
         <h1 className="page-title">
-          Your <span>Profile</span>
+          Профиль
         </h1>
       </div>
 
       <div className="profile-layout">
-        <section className="profile-card glass">
+        <section className="profile-card panel">
           <div className="profile-avatar">{getInitials(profile.name)}</div>
 
           {!isEditing ? (
@@ -231,7 +231,7 @@ export const Profile = () => {
         </section>
 
         <div className="profile-main">
-          <section className="profile-section glass">
+          <section className="profile-section panel">
             <h3>Статистика</h3>
             <div className="profile-stats">
               {statItems.map((item) => (
@@ -243,7 +243,7 @@ export const Profile = () => {
             </div>
           </section>
 
-          <section className="profile-section glass">
+          <section className="profile-section panel">
             <div className="profile-section-header">
               <h3>Мои проекты</h3>
               <button

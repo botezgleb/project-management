@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { getOneProjectApi } from "../services/api/projects.api";
 import { getProjectStatsApi } from "../services/api/workflow.api";
+import { useProjectRoom } from "../hooks/useProjectRoom";
 import { socket } from "../socket/socket";
 import { ProjectTabs } from "../components/project/ProjectTabs";
 import { CheckIcon, LockIcon, UsersIcon } from "../components/ui/Icons";
@@ -28,6 +29,8 @@ export const ProjectStats = () => {
   const [error, setError] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
 
+  useProjectRoom(projectId);
+
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -46,7 +49,6 @@ export const ProjectStats = () => {
     load();
 
     // любые изменения задач в проекте — пересчитываем
-    socket.emit("join-project", projectId);
     const events = ["tasks-updated", "tasks-reordered", "task-created", "task-deleted", "column-updated", "members-updated"];
     const refresh = () => {
       getProjectStatsApi(projectId).then((d) => !cancelled && setStats(d)).catch(console.error);
@@ -55,7 +57,6 @@ export const ProjectStats = () => {
     return () => {
       cancelled = true;
       events.forEach((e) => socket.off(e, refresh));
-      socket.emit("leave-project", projectId);
     };
   }, [projectId]);
 
@@ -101,7 +102,7 @@ export const ProjectStats = () => {
 
       {/* ---------- KPI ---------- */}
       <section className="stats-kpis">
-        <div className="stat-hero glass">
+        <div className="stat-hero panel">
           <span className="stat-label">Выполнено</span>
           <span className="stat-hero-value">{Math.round(totals.completionRate * 100)}%</span>
           <div
@@ -120,23 +121,23 @@ export const ProjectStats = () => {
         </div>
 
         <div className="stat-tiles">
-          <div className="stat-tile glass">
+          <div className="stat-tile panel">
             <span className="stat-label">Открыто</span>
             <span className="stat-value">{totals.open}</span>
           </div>
-          <div className="stat-tile glass">
+          <div className="stat-tile panel">
             <span className="stat-label">
               <LockIcon className="stat-status-icon warning" /> Заблокировано
             </span>
             <span className="stat-value">{totals.blocked}</span>
           </div>
-          <div className="stat-tile glass">
+          <div className="stat-tile panel">
             <span className="stat-label">
               <UsersIcon className="stat-status-icon" /> Без исполнителя
             </span>
             <span className="stat-value">{totals.unassigned}</span>
           </div>
-          <div className="stat-tile glass">
+          <div className="stat-tile panel">
             <span className="stat-label">Подзадачи</span>
             <span className="stat-value">
               {totals.subtasksDone}
@@ -147,7 +148,7 @@ export const ProjectStats = () => {
       </section>
 
       {/* ---------- участники ---------- */}
-      <section className="stats-card glass">
+      <section className="stats-card panel">
         <div className="stats-card-head">
           <h2 className="section-title">Распределение по участникам</h2>
           <span className="stats-card-hint">выполнено из назначенных</span>
@@ -204,7 +205,7 @@ export const ProjectStats = () => {
                   </span>
                 )}
                 {m.responsibleFor.map((c) => (
-                  <span key={c.id} className="badge badge-accent" title="Ответственный за колонку">
+                  <span key={c.id} className="badge badge-accent" title="Ответственный за этап">
                     {c.name}
                   </span>
                 ))}
@@ -216,9 +217,9 @@ export const ProjectStats = () => {
 
       <div className="stats-grid">
         {/* ---------- колонки ---------- */}
-        <section className="stats-card glass">
+        <section className="stats-card panel">
           <div className="stats-card-head">
-            <h2 className="section-title">Задачи по колонкам</h2>
+            <h2 className="section-title">Задачи по этапам</h2>
             <div className="legend">
               <span><i className="legend-swatch done" /> Выполнено</span>
               <span><i className="legend-swatch open" /> Открыто</span>
@@ -226,7 +227,7 @@ export const ProjectStats = () => {
           </div>
 
           {byColumn.length === 0 ? (
-            <p className="muted">В проекте пока нет колонок</p>
+            <p className="muted">В проекте пока нет этапов</p>
           ) : (
             <ul className="hbars">
               {byColumn.map((c) => {
@@ -234,7 +235,7 @@ export const ProjectStats = () => {
                 return (
                   <li key={c.id} className="hbar-row">
                     <span className="hbar-label">
-                      {c.isDone && <CheckIcon className="hbar-done-icon" aria-label="Колонка «Готово»" />}
+                      {c.isDone && <CheckIcon className="hbar-done-icon" aria-label="Этап «Готово»" />}
                       {c.name}
                     </span>
                     <div
@@ -263,7 +264,7 @@ export const ProjectStats = () => {
         </section>
 
         {/* ---------- активность ---------- */}
-        <section className="stats-card glass">
+        <section className="stats-card panel">
           <div className="stats-card-head">
             <h2 className="section-title">Выполнено за 14 дней</h2>
             <span className="stats-card-hint">{doneLast14} задач</span>

@@ -1,4 +1,5 @@
 import type { Column } from "../../types/column";
+import type { StagePosition } from "../../types/transition";
 import type { Task } from "../../types/task";
 
 export interface ColumnWithTasks extends Column {
@@ -11,6 +12,8 @@ export type BoardAction =
   | { type: "UPDATE_COLUMN"; payload: Partial<Column> & { id: number } }
   | { type: "DELETE_COLUMN"; payload: number }
   | { type: "REORDER_COLUMNS"; payload: Column[] }
+  | { type: "SET_LAYOUT"; payload: StagePosition[] }
+  | { type: "MOVE_TASK"; payload: { taskId: number; fromId: number; toId: number } }
   | { type: "ADD_TASK"; payload: { columnId: number; task: Task } }
   | { type: "UPDATE_TASK"; payload: { columnId: number; task: Task } }
   | { type: "DELETE_TASK"; payload: { columnId: number; taskId: number } }

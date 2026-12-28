@@ -56,7 +56,7 @@ export const ColumnMenu = ({ column, onRename, onDelete }: Props) => {
   const toggleDone = () =>
     run(
       () => updateColumnMetaApi(projectId, column.id, { isDone: !column.isDone }),
-      "Не удалось обновить колонку",
+      "Не удалось обновить этап",
     );
 
   const setResponsible = (responsibleId: number | null) => {
@@ -74,7 +74,7 @@ export const ColumnMenu = ({ column, onRename, onDelete }: Props) => {
       toast.success(
         assigned > 0
           ? `Назначено задач: ${assigned} из ${total}`
-          : "Все задачи колонки уже назначены на ответственного",
+          : "Все задачи этапа уже назначены на ответственного",
       );
     }, "Не удалось назначить задачи");
   };
@@ -84,7 +84,7 @@ export const ColumnMenu = ({ column, onRename, onDelete }: Props) => {
       <button
         className={`icon-btn ${open ? "active" : ""}`}
         onClick={() => setOpen((v) => !v)}
-        title="Настройки колонки"
+        title="Настройки этапа"
         aria-expanded={open}
       >
         <MoreIcon />
@@ -99,7 +99,7 @@ export const ColumnMenu = ({ column, onRename, onDelete }: Props) => {
           <button className="menu-item" onClick={toggleDone} role="menuitemcheckbox" aria-checked={!!column.isDone}>
             <CheckIcon />
             <span className="menu-item-label">
-              Колонка «Готово»
+              Этап «Готово»
               <small>Задачи здесь считаются выполненными</small>
             </span>
             <span className={`switch ${column.isDone ? "on" : ""}`} aria-hidden />
@@ -141,14 +141,14 @@ export const ColumnMenu = ({ column, onRename, onDelete }: Props) => {
             <UsersIcon />
             <span className="menu-item-label">
               Назначить все задачи
-              <small>на ответственного колонки</small>
+              <small>на ответственного этапа</small>
             </span>
           </button>
 
           <div className="menu-separator" />
 
           <button className="menu-item danger" onClick={() => { setOpen(false); onDelete(); }}>
-            <TrashIcon /> Удалить колонку
+            <TrashIcon /> Удалить этап
           </button>
         </div>
       )}

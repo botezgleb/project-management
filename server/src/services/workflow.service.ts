@@ -2,6 +2,7 @@ import { prisma } from "../utils/prisma";
 import { notifyUser } from "../socket/socket";
 import { getTaskWithRelations } from "../repositories/task.repository";
 import { toTaskDTO } from "./taskDto";
+import { assertTransitionAllowed } from "./transition.service";
 import { emitColumnTasks, emitProjectEvent, emitTaskUpdates } from "./taskEvents";
 import {
   assertProjectMember,
@@ -69,6 +70,17 @@ export const getTaskDetailsService = async (projectId: number, rawTaskId: unknow
 /* ============================================================
    Выполнение, перенос, исполнители
    ============================================================ */
+const assertNotBlocked = async (taskId: number) => {
+  const blockers = await prisma.taskDependency.findMany({
+    where: { taskId, dependsOn: { completed: false } },
+    select: { dependsOn: { select: { title: true } } },
+  });
+  if (blockers.length) {
+    const titles = blockers.map((b) => `«${b.dependsOn.title}»`).join(", ");
+    throw new Error(`Сначала завершите: ${titles}`);
+  }
+};
+
 export const updateTaskMetaService = async (
   projectId: number,
   rawTaskId: unknown,
@@ -88,6 +100,9 @@ export const updateTaskMetaService = async (
       select: { id: true, isDone: true },
     });
     if (!target) throw new Error("Колонка не найдена");
+
+    await assertTransitionAllowed(task.columnId, targetId);
+    if (target.isDone && !task.completed) await assertNotBlocked(taskId);
 
     await prisma.$transaction(async (tx) => {
       const max = await tx.task.aggregate({
@@ -131,6 +146,7 @@ export const updateTaskMetaService = async (
   if (input.completed !== undefined && !moved) {
     const completed = Boolean(input.completed);
     if (completed !== task.completed) {
+      if (completed) await assertNotBlocked(taskId);
       await prisma.task.update({
         where: { id: taskId },
         data: { completed, completedAt: completed ? new Date() : null },

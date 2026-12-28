@@ -10,7 +10,7 @@ import {
   findFriendship,
   getPublicUser,
 } from "../repositories/friends.repository";
-import { getIO, notifyUser } from "../socket/socket";
+import { getIO, kickFromProject, notifyUser } from "../socket/socket";
 
 const toId = (value: unknown) => {
   const id = Number(value);
@@ -107,6 +107,7 @@ export const removeMemberService = async (
   }
 
   await removeProjectMember(projectId, userId);
+  kickFromProject(userId, projectId);
 
   emitMembersUpdated(projectId);
 

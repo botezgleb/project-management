@@ -1,153 +1,254 @@
-import { useRef, type CSSProperties } from "react";
-import { useNavigate } from "react-router-dom";
-import heroImage1 from "../../assets/hero-img-1.jpg";
-import heroImage2 from "../../assets/hero-img-2.jpg";
-import heroImage3 from "../../assets/hero-img-3.jpg";
-import { useLandingMotion } from "../../hooks/useLandingMotion";
-import { ArrowRightIcon, UsersIcon } from "./Icons";
+import type { CSSProperties, ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { ArrowRightIcon, CheckIcon, LockIcon, SubtasksIcon } from "./Icons";
+import "../../css/Column.css";
+import "../../css/TaskCard.css";
+import "../../css/Flow.css";
 
-const audiences = [
+const line = (color: string) => ({ "--line": color }) as CSSProperties;
+
+interface DemoTask {
+  title: string;
+  meta?: ReactNode;
+}
+
+interface DemoStage {
+  name: string;
+  color: string;
+  x: number;
+  y: number;
+  tasks: DemoTask[];
+}
+
+const stages: DemoStage[] = [
   {
-    kicker: "Для создателей",
-    title: "Твори как профи",
-    text: "Гибкие инструменты и умные процессы. Будь то соло или команда — мы помогаем превратить идеи в реальность.",
+    name: "Бэклог",
+    color: "var(--line-1)",
+    x: 410,
+    y: 32,
+    tasks: [{ title: "Отзывы пользователей" }, { title: "Экран настроек" }],
   },
   {
-    kicker: "Для команд",
-    title: "Работайте синхронно",
-    text: "Мощные инструменты для совместной работы и синхронизации задач. Прозрачность процессов и полный контроль на каждом этапе.",
-  },
-  {
-    kicker: "Для стартапов",
-    title: "От идеи до запуска",
-    text: "Быстро, гибко, без бюрократии. Инструменты, которые растут вместе с вами — от маленькой команды до большой компании.",
-  },
-];
-
-const features = [
-  {
-    title: "Канбан-доски",
-    text: "Визуализируйте рабочий процесс с настраиваемыми колонками и карточками",
-  },
-  {
-    title: "Командная работа",
-    text: "Приглашайте участников, назначайте задачи и работайте вместе",
-  },
-  {
-    title: "Реальное время",
-    text: "Мгновенная синхронизация изменений между всеми участниками",
-  },
-];
-
-const delay = (ms: number) => ({ "--reveal-delay": `${ms}ms` }) as CSSProperties;
-
-export const Hero = () => {
-  const navigate = useNavigate();
-  const rootRef = useRef<HTMLDivElement>(null);
-  useLandingMotion(rootRef);
-
-  const goToProjects = () => navigate("/projects");
-
-  return (
-    <div className="landing" ref={rootRef}>
-      <section className="hero">
-        <span className="hero-eyebrow badge badge-accent">
-          <UsersIcon width={14} height={14} /> Для команд любого размера
-        </span>
-
-        <h1 className="hero-title">
-          <span className="hero-line">Your projects.</span>
-          <span className="hero-line hero-line-accent">
-            <span className="gradient-text gradient-animated">Your rules.</span>
+    name: "Дизайн",
+    color: "var(--line-3)",
+    x: 200,
+    y: 256,
+    tasks: [
+      {
+        title: "Макет профиля",
+        meta: (
+          <span className="task-pill">
+            <SubtasksIcon /> 2/5
           </span>
-        </h1>
+        ),
+      },
+    ],
+  },
+  {
+    name: "Разработка",
+    color: "var(--line-2)",
+    x: 620,
+    y: 256,
+    tasks: [
+      {
+        title: "Вход по почте",
+        meta: (
+          <span className="task-pill task-pill-blocked">
+            <LockIcon /> Ждёт 1
+          </span>
+        ),
+      },
+    ],
+  },
+  {
+    name: "Проверка",
+    color: "var(--line-4)",
+    x: 410,
+    y: 452,
+    tasks: [{ title: "Поиск по проектам" }, { title: "Уведомления" }],
+  },
+];
 
-        <p className="hero-lead">
-          Канбан-доски, коллеги и синхронизация в реальном времени — всё, что нужно,
-          чтобы идеи становились результатом.
-        </p>
-
-        <div className="hero-cta">
-          <button className="btn btn-primary btn-lg btn-shine" onClick={goToProjects}>
-            К проектам <ArrowRightIcon />
-          </button>
-        </div>
-
-        <div className="hero-scroll-hint" aria-hidden>
-          <span />
-        </div>
-
-        {/* картинка «выпрямляется» из наклона по мере прокрутки */}
-        <div className="hero-stage" data-progress>
-          <div className="hero-visual">
-            <img src={heroImage1} alt="" />
+// фрагмент доски для главной: та же разметка, что у настоящих этапов
+const BoardDemo = () => (
+  <div
+    className="demo"
+    role="img"
+    aria-label="Пример процесса: из бэклога задачи расходятся в дизайн и разработку, затем сходятся в проверке. С проверки задача может вернуться на доработку."
+  >
+    <div className="demo-board" aria-hidden>
+      <svg className="demo-edges" width="1100" height="632">
+        <defs>
+          {[1, 3, 2, 4].map((n) => (
+            <marker
+              key={n}
+              id={`demo-arrow-${n}`}
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="11"
+              markerHeight="11"
+              markerUnits="userSpaceOnUse"
+              orient="auto-start-reverse"
+            >
+              <path d="M0 0L10 5L0 10z" fill={`var(--line-${n})`} stroke="none" />
+            </marker>
+          ))}
+        </defs>
+        <path stroke="var(--line-1)" markerEnd="url(#demo-arrow-1)" d="M550 175C550 222 340 200 340 252" />
+        <path stroke="var(--line-1)" markerEnd="url(#demo-arrow-1)" d="M550 175C550 222 760 200 760 252" />
+        <path stroke="var(--line-3)" markerEnd="url(#demo-arrow-3)" d="M340 380C340 424 550 400 550 448" />
+        <path stroke="var(--line-2)" markerEnd="url(#demo-arrow-2)" d="M760 380C760 424 550 400 550 448" />
+        <path
+          stroke="var(--line-4)"
+          strokeDasharray="6 5"
+          markerEnd="url(#demo-arrow-4)"
+          d="M690 530H924Q952 530 952 502V310Q952 282 924 282H904"
+        />
+      </svg>
+      {stages.map(({ name, color, x, y, tasks }) => (
+        <div key={name} className="column panel" style={{ ...line(color), left: x, top: y }}>
+          <div className="column-header">
+            <span className="column-station" />
+            <h3>{name}</h3>
+            <span className="column-count">{tasks.length}</span>
           </div>
-        </div>
-      </section>
-
-      <section className="landing-split">
-        {audiences.map((a, i) => (
-          <div
-            key={a.kicker}
-            className="landing-card glass"
-            data-reveal="up"
-            data-spotlight
-            style={delay(i * 110)}
-          >
-            <span className="landing-kicker">{a.kicker}</span>
-            <h2>{a.title}</h2>
-            <p>{a.text}</p>
-          </div>
-        ))}
-      </section>
-
-      {/* картинка раскрывается из «окна» и слегка отъезжает зумом */}
-      <section className="landing-media" data-progress>
-        <img src={heroImage2} alt="" />
-      </section>
-
-      <section className="landing-features">
-        <div className="landing-features-head" data-reveal="up">
-          <h2>
-            Start now. <span className="gradient-text gradient-animated">Join now.</span>
-          </h2>
-          <p className="hero-lead">Все инструменты управления задачами в одном месте.</p>
-        </div>
-
-        <div className="landing-features-grid">
-          <div className="landing-features-list">
-            {features.map((f, i) => (
-              <div
-                className="landing-feature glass"
-                key={f.title}
-                data-reveal="left"
-                data-spotlight
-                style={delay(i * 120)}
-              >
-                <span className="landing-feature-index">0{i + 1}</span>
-                <div>
-                  <h3>{f.title}</h3>
-                  <p>{f.text}</p>
+          <div className="tasks">
+            {tasks.map((task) => (
+              <div key={task.title} className="task-card">
+                <span className="task-check">
+                  <CheckIcon />
+                </span>
+                <div className="task-content">
+                  <div className="task-title">{task.title}</div>
+                  {task.meta && <div className="task-meta">{task.meta}</div>}
                 </div>
               </div>
             ))}
           </div>
-          <div className="landing-features-img" data-reveal="right" style={delay(150)}>
-            <img src={heroImage3} alt="" />
+        </div>
+      ))}
+      <span className="flow-edge-label demo-label" style={{ left: 952, top: 406 }}>
+        на доработку
+      </span>
+    </div>
+  </div>
+);
+
+const rules = [
+  {
+    title: "Ветвления и возвраты",
+    text: "Проведите стрелку от этапа к этапу. Один этап может вести в несколько следующих, а с проверки задача возвращается на доработку.",
+    color: "var(--line-1)",
+    art: (
+      <>
+        <path d="M160 62C160 92 95 80 95 108M160 62C160 92 225 80 225 108" />
+        <rect x="120" y="34" width="80" height="28" rx="8" />
+        <rect x="55" y="108" width="80" height="28" rx="8" />
+        <rect x="185" y="108" width="80" height="28" rx="8" />
+      </>
+    ),
+  },
+  {
+    title: "Только по стрелкам",
+    text: "Перекинуть задачу мимо процесса нельзя. При перетаскивании видно, какие этапы доступны, а сервер проверяет каждый переход.",
+    color: "var(--line-4)",
+    art: (
+      <>
+        <path d="M160 62C160 92 95 80 95 108" />
+        <path className="is-muted" strokeDasharray="6 6" d="M160 62C160 92 225 80 225 108" />
+        <rect x="120" y="34" width="80" height="28" rx="8" />
+        <rect x="55" y="108" width="80" height="28" rx="8" />
+        <rect className="is-muted" x="185" y="108" width="80" height="28" rx="8" />
+        <path className="is-denied" d="M219 116L231 128M231 116L219 128" />
+      </>
+    ),
+  },
+  {
+    title: "Кто кого ждёт",
+    text: "Отдельная карта зависимостей показывает, какие задачи держат остальные. Самая длинная цепочка выделена: с неё и стоит начинать.",
+    color: "var(--line-2)",
+    art: (
+      <>
+        <path className="is-muted" d="M78 128C110 128 100 85 132 85" />
+        <path d="M78 58C110 58 100 85 132 85M188 85H242" />
+        <rect x="22" y="44" width="56" height="28" rx="8" />
+        <rect className="is-muted" x="22" y="114" width="56" height="28" rx="8" />
+        <rect x="132" y="71" width="56" height="28" rx="8" />
+        <rect x="242" y="71" width="56" height="28" rx="8" />
+      </>
+    ),
+  },
+];
+
+const extras = [
+  ["Подзадачи", "Вложенность любой глубины, у каждой свой исполнитель"],
+  ["Коллеги", "Находите людей по имени и зовите в проект"],
+  ["Статистика", "Прогресс по этапам и участникам за две недели"],
+  ["Синхронность", "Изменения сразу видны всем, кто открыл доску"],
+];
+
+export const Hero = () => {
+  const { isAuth } = useAuth();
+  const start = isAuth
+    ? { to: "/projects", label: "К проектам" }
+    : { to: "/register", label: "Создать аккаунт" };
+
+  return (
+    <div className="landing">
+      <section className="hero">
+        <div className="hero-copy">
+          <h1>Проложите путь от идеи до релиза</h1>
+          <div>
+            <p>
+              Этапы проекта идут сверху вниз, стрелки показывают, куда задача может уйти дальше.
+              Вся команда смотрит на одну схему.
+            </p>
+            <div className="hero-actions">
+              <Link to={start.to} className="btn btn-primary btn-lg">
+                {start.label} <ArrowRightIcon />
+              </Link>
+              {!isAuth && (
+                <Link to="/login" className="btn btn-lg">
+                  Войти
+                </Link>
+              )}
+            </div>
           </div>
         </div>
+        <BoardDemo />
       </section>
 
-      <section className="landing-believe glass" data-reveal="scale">
-        <span className="landing-believe-glow" aria-hidden />
-        <span className="landing-kicker">We believe that</span>
-        <h2>
-          Your project will change the world{" "}
-          <span className="gradient-text gradient-animated">for the better tomorrow.</span>
-        </h2>
-        <button className="btn btn-primary btn-lg btn-shine" onClick={goToProjects}>
-          Начать <ArrowRightIcon />
-        </button>
+      <section className="rules">
+        {rules.map((rule) => (
+          <article key={rule.title}>
+            <svg className="rule-art" style={line(rule.color)} viewBox="0 0 320 170" aria-hidden>
+              {rule.art}
+            </svg>
+            <h2>{rule.title}</h2>
+            <p>{rule.text}</p>
+          </article>
+        ))}
+      </section>
+
+      <section className="extras">
+        <h2>Что ещё внутри</h2>
+        <dl>
+          {extras.map(([term, text]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="landing-sign">
+        <h2>Нарисуйте свой процесс</h2>
+        <Link to={start.to} className="btn btn-lg landing-sign-btn">
+          {start.label} <ArrowRightIcon />
+        </Link>
       </section>
     </div>
   );

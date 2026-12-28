@@ -4,37 +4,29 @@
   align-items: center;
   justify-content: center;
   padding: 40px 16px 64px;
-  min-height: calc(100vh - var(--nav-height));
+  min-height: var(--app-height);
 }
 
 .auth-card {
-  width: min(420px, 100%);
-  padding: 36px 32px 28px;
+  width: min(400px, 100%);
+  padding: 32px 30px 26px;
   border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: sheet-in 520ms var(--ease-spring) both;
-}
-
-.auth-logo {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  margin: 0 auto 4px;
 }
 
 .auth-card h1 {
-  text-align: center;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .auth-subtitle {
-  text-align: center;
   color: var(--text-secondary);
-  margin-top: -10px;
+  margin-top: -12px;
   margin-bottom: 6px;
 }
 
@@ -50,7 +42,7 @@
 }
 
 .auth-switch a {
-  font-weight: 590;
+  font-weight: 600;
 }
 
 @media (max-width: 480px) {

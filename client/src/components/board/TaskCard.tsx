@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useViewportStore } from "@xyflow/react";
 import type { Task } from "../../types/task";
 import { SORT_TRANSITION } from "./dnd";
 import { AvatarStack } from "./AvatarStack";
@@ -90,15 +91,21 @@ export default function TaskCard({ task, columnId, onDelete, dragDisabled }: Pro
   const [pending, setPending] = useState<{ from: boolean; value: boolean } | null>(null);
   const completed = pending && pending.from === task.completed ? pending.value : task.completed;
 
+  const zoom = useViewportStore((s) => s.transform[2]);
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({
       id: task.id,
+      data: { type: "task", columnId },
       disabled: dragDisabled,
       transition: SORT_TRANSITION,
     });
 
   const style: React.CSSProperties = {
-    transform: CSS.Translate.toString(transform),
+    // dnd-kit считает в пикселях экрана, а карточка живёт внутри масштаба холста
+    transform: CSS.Translate.toString(
+      transform && { ...transform, x: transform.x / zoom, y: transform.y / zoom },
+    ),
     transition,
   };
 
@@ -132,7 +139,7 @@ export default function TaskCard({ task, columnId, onDelete, dragDisabled }: Pro
       ref={setNodeRef}
       style={style}
       className={[
-        "task-card",
+        "task-card nodrag nopan",
         isDragging && "is-placeholder",
         isDeleting && "deleting",
         completed && "is-completed",

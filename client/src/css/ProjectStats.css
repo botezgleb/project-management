@@ -1,7 +1,22 @@
+/* та же сетка, что у доски: при смене вкладок заголовок не прыгает */
+.stats-page.page {
+  max-width: none;
+  padding: 18px 24px 48px;
+}
+
+.stats-page .page-title {
+  font-size: 21px;
+}
+
+.stats-page .page-subtitle {
+  margin-top: 2px;
+  font-size: 14px;
+}
+
 .stats-page {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
 .stats-page .page-header {
@@ -9,6 +24,7 @@
 }
 
 .stats-page .board-toolbar {
+  padding: 0;
   margin-bottom: 0;
 }
 
@@ -17,7 +33,6 @@
   display: grid;
   grid-template-columns: minmax(260px, 1fr) 2fr;
   gap: 16px;
-  animation: fade-up var(--dur-slow) var(--ease-out) both;
 }
 
 .stat-hero,
@@ -34,10 +49,9 @@
 }
 
 .stat-hero-value {
-  font-size: 56px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .stat-sub {
@@ -73,18 +87,17 @@
 }
 
 .stat-status-icon.warning {
-  color: color-mix(in srgb, var(--warning) 80%, var(--text));
+  color: var(--warning);
 }
 
 .stat-value {
-  font-size: 32px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .stat-value-of {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 500;
   color: var(--text-tertiary);
 }
@@ -92,7 +105,7 @@
 /* полоса-«метр»: трек — светлая ступень того же оттенка */
 .meter {
   height: 8px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--accent-soft);
   overflow: hidden;
 }
@@ -100,7 +113,7 @@
 .meter span {
   display: block;
   height: 100%;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--accent);
   transition: width 700ms var(--ease-out);
 }
@@ -108,7 +121,6 @@
 /* ---------- карточки ---------- */
 .stats-card {
   padding: 22px 24px;
-  animation: fade-up var(--dur-slow) var(--ease-out) 60ms both;
 }
 
 .stats-card-head {
@@ -151,7 +163,7 @@
 }
 
 .meter-row + .meter-row {
-  border-top: 1px solid var(--separator);
+  border-top: 1px solid var(--border);
 }
 
 .meter-who {
@@ -167,7 +179,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-weight: 590;
+  font-weight: 600;
   font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
@@ -176,7 +188,7 @@
 
 .meter-name small {
   font-weight: 400;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-tertiary);
 }
 
@@ -237,7 +249,7 @@
 
 .legend-swatch.open,
 .hbar-seg.open {
-  background: color-mix(in srgb, var(--accent) 35%, var(--glass-bg-strong));
+  background: color-mix(in srgb, var(--accent) 38%, var(--surface));
 }
 
 .hbars {
@@ -277,7 +289,7 @@
   align-items: center;
   gap: 8px;
   height: 28px;
-  border-left: 1px solid var(--separator);
+  border-left: 1px solid var(--border);
 }
 
 /* ≤24px толщиной, скругление только на конце данных, 2px зазор между сегментами */
@@ -313,7 +325,7 @@
 }
 
 .columns-max {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-tertiary);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -323,8 +335,8 @@
   display: grid;
   grid-template-columns: repeat(14, 1fr);
   align-items: end;
-  border-bottom: 1px solid var(--separator);
-  border-top: 1px solid color-mix(in srgb, var(--separator) 50%, transparent);
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
 }
 
 .column-slot {
@@ -352,7 +364,7 @@
   display: grid;
   grid-template-columns: repeat(14, 1fr);
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-tertiary);
   white-space: nowrap;
 }
@@ -369,16 +381,16 @@
   min-width: 160px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: var(--popover-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow-lg);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
   font-size: 13px;
   color: var(--text-secondary);
 }
 
 .chart-tip strong {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 2px;
 }
 
@@ -408,6 +420,6 @@
   }
 
   .stat-hero-value {
-    font-size: 48px;
+    font-size: 38px;
   }
 }

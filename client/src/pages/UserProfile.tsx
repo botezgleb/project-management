@@ -111,12 +111,12 @@ export const UserProfile = () => {
     <div className="page profile-page">
       <div className="page-header">
         <h1 className="page-title">
-          User <span>Profile</span>
+          Профиль
         </h1>
       </div>
 
       <div className="profile-layout">
-        <section className="profile-card glass">
+        <section className="profile-card panel">
           <div className="profile-avatar">{getInitials(profile.name)}</div>
 
           <div className="profile-identity">
@@ -179,7 +179,7 @@ export const UserProfile = () => {
         </section>
 
         <div className="profile-main">
-          <section className="profile-section glass">
+          <section className="profile-section panel">
             <h3>Статистика</h3>
             <div className="profile-stats profile-stats-4">
               {statItems.map((item) => (
@@ -191,7 +191,7 @@ export const UserProfile = () => {
             </div>
           </section>
 
-          <section className="profile-section glass">
+          <section className="profile-section panel">
             <h3>Общие проекты</h3>
             {profile.mutualProjects.length === 0 ? (
               <p className="profile-muted">

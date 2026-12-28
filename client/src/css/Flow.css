@@ -1,0 +1,213 @@
+/* ============================================================
+   Холст: схема процесса и карта зависимостей
+   ============================================================ */
+.flow-wrap {
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.flow-canvas.react-flow {
+  color-scheme: inherit;
+  background: var(--canvas);
+  --xy-background-color: transparent;
+  --xy-connectionline-stroke: var(--accent);
+  --xy-connectionline-stroke-width: 2.5;
+  --xy-controls-button-background-color: var(--surface-raised);
+  --xy-controls-button-background-color-hover: var(--fill);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-color-hover: var(--text);
+  --xy-controls-button-border-color: var(--border);
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+  --xy-attribution-background-color: transparent;
+}
+
+/* открытое меню этапа не прячется под соседями */
+.flow-canvas .react-flow__node:has(.popover) {
+  z-index: 1000 !important;
+}
+
+/* и точки-коннекторы не лезут поверх меню */
+.flow-canvas .column:has(.popover) {
+  position: relative;
+  z-index: 3;
+}
+
+.flow-canvas .react-flow__handle {
+  width: 13px;
+  height: 13px;
+  background: var(--surface);
+  border: 2.5px solid var(--line, var(--text-secondary));
+  z-index: 2;
+  transition: scale var(--dur-fast) var(--ease-out);
+}
+
+/* точка маленькая, а попасть в неё легко */
+.flow-canvas .react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+}
+
+.flow-canvas .react-flow__handle:hover {
+  background: var(--line, var(--text-secondary));
+  scale: 1.35;
+}
+
+.flow-canvas .react-flow__handle.flow-side {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flow-canvas .react-flow__controls,
+.flow-canvas .react-flow__minimap {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.flow-canvas .react-flow__panel {
+  margin: 14px;
+}
+
+.flow-canvas .react-flow__attribution {
+  margin: 0 12px 0 0;
+}
+
+.flow-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.flow-hint {
+  max-width: 330px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-align: right;
+  pointer-events: none !important;
+}
+
+.flow-edge-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-sm);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  pointer-events: none;
+}
+
+.flow-edge-label.is-active {
+  pointer-events: all;
+  z-index: 1001;
+  border-color: var(--accent);
+}
+
+.flow-edge-label input {
+  width: 130px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* куда можно отпустить задачу */
+.flow-canvas .column.drop-allowed {
+  outline: 2px solid var(--success);
+  outline-offset: 2px;
+}
+
+.flow-canvas .column.drop-over {
+  background: var(--success-soft);
+}
+
+.flow-canvas .column.drop-denied {
+  opacity: 0.4;
+}
+
+/* карта зависимостей */
+.dep-summary {
+  padding: 0 24px 14px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.dep-summary b {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.dep-node {
+  width: 240px;
+  min-height: 84px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.dep-node strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dep-node-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.dep-node-meta svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+.dep-node.is-done {
+  opacity: 0.65;
+  border-color: var(--success);
+}
+
+.dep-node.is-ready {
+  border-color: var(--accent);
+}
+
+.dep-node.is-waiting {
+  border-style: dashed;
+}
+
+.dep-node.is-critical {
+  border-color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .dep-summary {
+    padding: 0 16px 12px;
+  }
+
+  .flow-hint,
+  .flow-canvas .react-flow__minimap {
+    display: none;
+  }
+}

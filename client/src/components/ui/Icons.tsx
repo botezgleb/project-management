@@ -6,7 +6,7 @@ const base = (props: IconProps) => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.9,
+  strokeWidth: 1.75,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -133,5 +133,50 @@ export const BoardIcon = (props: IconProps) => (
     <rect x="3" y="4" width="5" height="16" rx="1.5" />
     <rect x="10" y="4" width="5" height="10" rx="1.5" />
     <rect x="17" y="4" width="4" height="13" rx="1.5" />
+  </svg>
+);
+
+export const FlowIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4" />
+  </svg>
+);
+
+export const SunIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+  </svg>
+);
+
+export const MoonIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+  </svg>
+);
+
+export const FolderIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M3.5 7.5a2 2 0 0 1 2-2h3.7l2.3 2.5h7a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" />
+  </svg>
+);
+
+export const TaskIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8.5 12.2l2.4 2.4 4.6-4.9" />
+  </svg>
+);
+
+export const InfoIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11.2v5M12 7.9v.1" />
+  </svg>
+);
+
+export const LogOutIcon = (props: IconProps) => (
+  <svg {...base(props)}>
+    <path d="M10 4.5H6.5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2H10M15 8l4 4-4 4M19 12H9.5" />
   </svg>
 );

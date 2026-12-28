@@ -8,6 +8,13 @@ import {
   updateSubtaskService,
   updateTaskMetaService,
 } from "../services/workflow.service";
+import {
+  createTransitionService,
+  deleteTransitionService,
+  getTransitionsService,
+  saveLayoutService,
+  updateTransitionService,
+} from "../services/transition.service";
 import { getMyTasksService, getProjectStatsService } from "../services/stats.service";
 
 const handle =
@@ -55,6 +62,27 @@ export const addDependencyController = handle(
 
 export const removeDependencyController = handle((req, _u, projectId) =>
   removeDependencyService(projectId, req.params.taskId, req.params.dependsOnId),
+);
+
+export const getTransitionsController = handle((_req, _u, projectId) =>
+  getTransitionsService(projectId),
+);
+
+export const createTransitionController = handle(
+  (req, _u, projectId) => createTransitionService(projectId, req.body ?? {}),
+  201,
+);
+
+export const updateTransitionController = handle((req, _u, projectId) =>
+  updateTransitionService(projectId, req.params.transitionId, req.body?.label),
+);
+
+export const deleteTransitionController = handle((req, _u, projectId) =>
+  deleteTransitionService(projectId, req.params.transitionId),
+);
+
+export const saveLayoutController = handle((req, _u, projectId) =>
+  saveLayoutService(projectId, req.body?.columns),
 );
 
 export const getProjectStatsController = handle((_req, _u, projectId) =>

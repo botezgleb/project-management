@@ -234,7 +234,7 @@ export const Colleagues = () => {
     <div className="page colleagues-page">
       <div className="page-header">
         <h1 className="page-title">
-          Your <span>Colleagues</span>
+          Коллеги
         </h1>
       </div>
 
@@ -248,7 +248,7 @@ export const Colleagues = () => {
       )}
 
       <div className="colleagues-layout">
-        <section className="colleagues-card glass">
+        <section className="colleagues-card panel">
           <h3>Найти коллегу</h3>
           <div className="colleagues-search">
             <SearchIcon />
@@ -292,7 +292,7 @@ export const Colleagues = () => {
           )}
         </section>
 
-        <section className="colleagues-card glass">
+        <section className="colleagues-card panel">
           <div className="colleagues-tabs" role="tablist">
             {/* «капсула» сегментированного контрола, плавно едет к активной вкладке */}
             <span

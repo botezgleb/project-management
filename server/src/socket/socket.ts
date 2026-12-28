@@ -2,13 +2,14 @@ import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
 import type { AccessJwtPayload } from "../types/consts";
+import { prisma } from "../utils/prisma";
 
 let io: Server;
 
 export const initSocket = (server: any) => {
   io = new Server(server, {
     cors: {
-      origin: "http://localhost:5173",
+      origin: process.env.CLIENT_URL || "http://localhost:5173",
       credentials: true,
     },
   });
@@ -16,9 +17,28 @@ export const initSocket = (server: any) => {
   io.on("connection", (socket) => {
     console.log("User connected:", socket.id);
 
-    socket.on("join-project", (projectId: number) => {
-      console.log("JOIN PROJECT", projectId);
-      socket.join(`project-${projectId}`);
+    // в комнату проекта пускаем только его участников
+    socket.on("join-project", async (projectId: unknown, token: unknown, ack: unknown) => {
+      const reply = (ok: boolean) => {
+        if (typeof ack === "function") ack(ok);
+      };
+
+      try {
+        const secret = process.env.ACCESS_SECRET_KEY;
+        if (typeof token !== "string" || !secret || !Number.isInteger(projectId)) return reply(false);
+
+        const { userId } = jwt.verify(token, secret) as AccessJwtPayload;
+        const member = await prisma.projectMember.findUnique({
+          where: { projectId_userId: { projectId: projectId as number, userId } },
+          select: { id: true },
+        });
+        if (!member) return reply(false);
+
+        await socket.join(`project-${projectId}`);
+        reply(true);
+      } catch {
+        reply(false);
+      }
     });
 
     socket.on("leave-project", (projectId: number) => {
@@ -59,4 +79,10 @@ export const getIO = () => {
 export const notifyUser = (userId: number, event: string, payload?: unknown) => {
   if (!io) return;
   io.to(`user-${userId}`).emit(event, payload);
+};
+
+// исключённый участник перестаёт получать обновления проекта
+export const kickFromProject = (userId: number, projectId: number) => {
+  if (!io) return;
+  io.in(`user-${userId}`).socketsLeave(`project-${projectId}`);
 };

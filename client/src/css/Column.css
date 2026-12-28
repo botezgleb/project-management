@@ -1,149 +1,110 @@
+/* цвет этапа приходит с холста в --line: им подкрашена вся колонка */
 .column {
-  flex-shrink: 0;
-  width: 300px;
-  max-height: calc(100vh - 220px);
+  width: 320px;
   display: flex;
   flex-direction: column;
+  padding: 8px;
   border-radius: var(--radius-lg);
-  padding: 10px;
-  scroll-snap-align: start;
-  transition: background var(--dur) ease, box-shadow var(--dur) ease,
-    border-color var(--dur) ease;
-  /* backwards, не both: иначе анимация навсегда перебьёт transform от dnd-kit */
-  animation: fade-up var(--dur-slow) var(--ease-out) backwards;
-}
-
-/* место, откуда «подняли» колонку */
-.column.is-placeholder {
-  background: var(--glass-bg-subtle);
-  border: 1.5px dashed var(--separator);
-  box-shadow: none;
-}
-
-.column.is-placeholder::before {
-  display: none;
-}
-
-.column.is-placeholder > * {
-  opacity: 0;
+  border-color: color-mix(in oklab, var(--line) 24%, var(--surface));
+  background: color-mix(in oklab, var(--line) var(--tint), var(--surface));
 }
 
 .column-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 6px 10px 2px;
-  min-height: 44px;
-  border-radius: var(--radius-sm);
-  touch-action: manipulation;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 2px 6px 8px;
 }
 
 .column-header.is-draggable {
   cursor: grab;
 }
 
-.column-grip {
-  width: 18px;
-  height: 18px;
+.column-header.is-draggable:active {
+  cursor: grabbing;
+}
+
+.column-station {
   flex-shrink: 0;
-  color: var(--text-tertiary);
-  opacity: 0;
-  transition: opacity var(--dur-fast) ease;
-}
-
-.column-grip svg {
-  width: 100%;
-  height: 100%;
-}
-
-.column-header:hover .column-grip,
-.drag-overlay-item .column-grip {
-  opacity: 1;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--line);
 }
 
 .column-header h3 {
-  flex: 0 1 auto;
   min-width: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
   font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.015em;
+  font-weight: 600;
+  line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .column-count {
-  min-width: 24px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--radius-pill);
-  background: var(--fill);
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .column-actions {
   margin-left: auto;
   display: flex;
-  gap: 2px;
-  opacity: 0;
-  transform: translateX(4px);
-  transition: opacity var(--dur-fast) ease, transform var(--dur) var(--ease-out);
+  align-items: center;
+  gap: 4px;
 }
 
-.column-header:hover .column-actions,
-.column-actions:focus-within {
-  opacity: 1;
-  transform: none;
+.column-responsible {
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
 }
 
 .column-name-input {
   flex: 1;
-  min-height: 34px !important;
+  min-height: 38px !important;
   padding: 6px 10px !important;
   font-weight: 600;
 }
 
 .tasks {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-height: 12px;
+  gap: 6px;
+  /* запас, чтобы не срезать тени карточек */
   padding: 2px;
+  margin: -2px;
+  max-height: 380px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--fill-hover) transparent;
 }
 
 .tasks-empty {
-  padding: 22px 12px;
-  text-align: center;
+  padding: 16px 12px;
   color: var(--text-tertiary);
-  font-size: 13px;
-  border-radius: var(--radius-md);
-  border: 1.5px dashed var(--separator);
+  font-size: 14px;
+  text-align: center;
 }
 
 .add-task-btn {
-  margin-top: 8px;
-  height: 40px;
+  margin-top: 6px;
+  height: 34px;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0 12px;
-  border-radius: var(--radius-sm);
+  gap: 7px;
+  padding: 0 10px;
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   font-size: 14px;
-  font-weight: 560;
+  font-weight: 500;
   cursor: pointer;
-  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .add-task-btn svg {
@@ -152,8 +113,8 @@
 }
 
 .add-task-btn:hover {
-  background: var(--fill);
-  color: var(--accent);
+  background: color-mix(in oklab, var(--line) 12%, transparent);
+  color: var(--text);
 }
 
 .add-task-form {
@@ -161,7 +122,6 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  animation: pop-in var(--dur) var(--ease-spring) both;
 }
 
 .add-task-actions {
@@ -170,69 +130,8 @@
   gap: 8px;
 }
 
-@media (hover: none) {
-  .column-actions,
-  .column-grip {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 640px) {
-  .column {
-    width: 82vw;
-    max-height: none;
-  }
-}
-
-/* ============================================================
-   Готово, ответственный, меню
-   ============================================================ */
-.column-done-badge {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--success);
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.column-done-badge svg {
-  width: 12px;
-  height: 12px;
-  stroke-width: 3;
-}
-
-.column.is-done-column {
-  background: color-mix(in srgb, var(--success) 7%, var(--glass-bg));
-}
-
-.column-responsible {
-  width: 24px;
-  height: 24px;
-  font-size: 10px;
-  margin-right: 2px;
-}
-
-/* аватар ответственного всегда виден, остальные действия — по наведению */
-.column-actions {
-  opacity: 1;
-  transform: none;
-}
-
 .column-menu {
   position: relative;
-  opacity: 0;
-  transition: opacity var(--dur-fast) ease;
-}
-
-.column-header:hover .column-menu,
-.column-menu:focus-within,
-.column-menu:has(.popover) {
-  opacity: 1;
 }
 
 .column-menu .icon-btn.active {
@@ -242,19 +141,13 @@
 
 .column-menu-popover {
   top: calc(100% + 6px);
-  right: -4px;
-  width: 280px;
+  right: 0;
+  width: 290px;
 }
 
 .menu-picker {
   margin: 2px 0 4px 26px;
   padding: 4px;
   border-radius: var(--radius-sm);
-  background: var(--fill);
-}
-
-@media (hover: none) {
-  .column-menu {
-    opacity: 1;
-  }
+  background: var(--card);
 }
