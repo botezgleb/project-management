@@ -14,6 +14,10 @@ export interface BoardContextValue {
   onlyMine: boolean;
   reportError: (message: string) => void;
   openTask: (taskId: number) => void;
+  createTask: (columnId: number, title: string, description: string) => Promise<unknown>;
+  setCompleted: (taskId: number, completed: boolean) => Promise<unknown>;
+  // доска на главной: живёт только в браузере, без меню этапов
+  demo?: boolean;
 }
 
 export const BoardContext = createContext<BoardContextValue | null>(null);

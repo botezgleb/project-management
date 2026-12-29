@@ -88,6 +88,25 @@ export const resolvePositions = (columns: ColumnWithTasks[], transitions: Transi
   return saved;
 };
 
+// сдвигает этапы вниз, чтобы они не перекрывались; skip — те, что сейчас тащат
+export const pushApart = (
+  positions: StagePosition[],
+  sizes: Record<string, Size>,
+  skip: string[] = [],
+  gap = 56,
+) => {
+  const placed: StagePosition[] = [];
+  [...positions]
+    .sort((a, b) => a.y - b.y)
+    .forEach((p) => {
+      if (skip.includes(String(p.id))) return;
+      const above = placed.filter((q) => Math.abs(q.x - p.x) < STAGE_WIDTH);
+      const y = Math.max(p.y, ...above.map((q) => q.y + (sizes[q.id]?.height ?? 0) + gap));
+      placed.push({ ...p, y });
+    });
+  return [...placed, ...positions.filter((p) => skip.includes(String(p.id)))];
+};
+
 // из этапа без стрелок можно перейти куда угодно (то же правило на сервере)
 export const canMove = (transitions: Transition[], fromId: number, toId: number) => {
   if (fromId === toId) return true;

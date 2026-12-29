@@ -346,50 +346,86 @@
   margin-top: 22px;
 }
 
-/* живой фрагмент доски, собранный из настоящих карточек */
+/* живая доска: те же компоненты, что в проекте, данные только в браузере */
 .demo {
   position: relative;
-  height: 632px;
   margin-top: 56px;
+}
+
+.demo-canvas {
+  height: 700px;
   border-radius: 20px;
-  background: radial-gradient(var(--grid) 1px, transparent 1.2px) 0 0 / 20px 20px, var(--surface);
+  background: var(--surface);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
 
-.demo-board {
+/* свайп по пустому месту листает страницу */
+.demo-canvas .react-flow__pane {
+  touch-action: pan-y;
+}
+
+.demo-steps {
   position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1100px;
-  height: 100%;
-  margin-left: -550px;
+  z-index: 5;
+  top: 24px;
+  left: 24px;
+  width: 270px;
 }
 
-.demo-edges {
+.demo-steps h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.demo-steps ol {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.demo-steps li {
+  display: flex;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.demo-steps li.is-done {
+  color: var(--text-tertiary);
+}
+
+.demo-step-mark {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.is-done .demo-step-mark {
+  background: var(--success);
+  color: var(--on-accent);
+}
+
+.demo-step-mark svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+.demo-reset {
   position: absolute;
-  inset: 0;
-  fill: none;
-  stroke-width: 2.5;
-}
-
-.demo .column {
-  position: absolute;
-  width: 280px;
-}
-
-.demo .column-header {
-  min-height: 34px;
-}
-
-.demo .task-card,
-.demo .task-check {
-  cursor: default;
-}
-
-.demo-label {
-  position: absolute;
-  translate: -50% -50%;
+  z-index: 5;
+  top: 20px;
+  right: 20px;
 }
 
 .rules {
@@ -508,6 +544,19 @@
   .demo {
     margin-top: 40px;
   }
+
+  /* подсказки не помещаются рядом со схемой — ставим над ней */
+  .demo-steps {
+    position: static;
+    width: auto;
+    margin-bottom: 20px;
+  }
+
+  .demo-reset {
+    position: static;
+    display: flex;
+    margin: 14px 0 0 auto;
+  }
 }
 
 @media (max-width: 640px) {
@@ -522,15 +571,5 @@
   .extras dl > div {
     grid-template-columns: 1fr;
     gap: 2px;
-  }
-
-  /* на телефоне видна середина схемы */
-  .demo-board {
-    scale: 0.72;
-    transform-origin: 50% 0;
-  }
-
-  .demo {
-    height: 455px;
   }
 }

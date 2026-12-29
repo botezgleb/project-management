@@ -1,6 +1,7 @@
 import {
   Fragment,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -32,6 +33,7 @@ import {
   estimateStageSize,
   layoutStages,
   nodeIdUnderPointer,
+  pushApart,
   resolvePositions,
   stageColor,
   type Size,
@@ -74,9 +76,15 @@ interface Props {
   onRemove: (id: number) => void;
   onLayout: (positions: StagePosition[]) => void;
   // холст сдвинулся во время перетаскивания задачи
-  onPan: () => void;
+  onPan?: () => void;
+  // фрагмент страницы: схема видна целиком, колесо прокручивает страницу
+  embedded?: boolean;
   children?: ReactNode;
 }
+
+const noop = () => {};
+// по бокам запас под стрелки возврата
+const EMBEDDED_FIT = { padding: { x: "48px", y: "24px" }, maxZoom: 1 } as const;
 
 const Canvas = ({
   columns,
@@ -86,21 +94,59 @@ const Canvas = ({
   onRename,
   onRemove,
   onLayout,
-  onPan,
+  onPan = noop,
+  embedded = false,
   children,
 }: Props) => {
-  const { setViewport } = useReactFlow();
+  const { getViewport, setViewport, fitView } = useReactFlow();
   const wrapRef = useRef<HTMLDivElement>(null);
-  useDragAutoPan(wrapRef, onPan);
+  useDragAutoPan(wrapRef, onPan, !embedded);
+
+  // страница сменила ширину — вписываем схему заново
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!embedded || !wrap) return;
+    let width = wrap.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (wrap.clientWidth === width) return;
+      width = wrap.clientWidth;
+      fitView(EMBEDDED_FIT);
+    });
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [embedded, fitView]);
+
   const [sizes, setSizes] = useState<Record<string, Size>>({});
   // координаты этапа, пока его тащат
   const [dragged, setDragged] = useState<Record<string, { x: number; y: number }>>({});
   const [activeEdge, setActiveEdge] = useState<number | null>(null);
 
-  const positions = useMemo(
-    () => new Map(resolvePositions(columns, transitions).map((p) => [p.id, p])),
-    [columns, transitions],
-  );
+  const positions = useMemo(() => {
+    const resolved = resolvePositions(columns, transitions);
+    // холст здесь не подвинуть, поэтому выросший этап сам отодвигает нижние
+    const placed = embedded ? pushApart(resolved, sizes, Object.keys(dragged)) : resolved;
+    return new Map(placed.map((p) => [p.id, p]));
+  }, [columns, transitions, embedded, sizes, dragged]);
+
+  // часть схемы ушла за край — снова показываем её целиком
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!embedded || !wrap || Object.keys(dragged).length) return;
+    const { x, y, zoom } = getViewport();
+    const hidden = [...positions.values()].some((p) => {
+      const size = sizes[p.id];
+      if (!size) return false;
+      const left = p.x * zoom + x;
+      const top = p.y * zoom + y;
+      return (
+        left < 0 ||
+        top < 0 ||
+        left + size.width * zoom > wrap.clientWidth ||
+        top + size.height * zoom > wrap.clientHeight - 8
+      );
+    });
+    if (hidden) fitView({ ...EMBEDDED_FIT, duration: 250 });
+  }, [embedded, positions, sizes, dragged, getViewport, fitView]);
 
   const nodes = useMemo<StageNodeType[]>(
     () =>
@@ -123,14 +169,17 @@ const Canvas = ({
 
   const edges = useMemo<FlowEdgeType[]>(() => {
     const at = new Map(nodes.map((n) => [n.id, n]));
+    const center = nodes.reduce((sum, n) => sum + n.position.x, 0) / nodes.length;
     return transitions.flatMap((t) => {
       const source = at.get(String(t.fromId));
       const target = at.get(String(t.toId));
       if (!source || !target) return [];
 
       const down = target.position.y > source.position.y + (source.measured?.height ?? 160) / 2;
-      // возврат огибает схему снаружи: этап левее цели — слева, иначе справа
-      const side = source.position.x < target.position.x - 20 ? "left" : "right";
+      // возврат огибает схему снаружи — с той стороны, куда вынесен крайний из двух этапов
+      const offsets = [source, target].map((n) => n.position.x - center);
+      const outer = Math.abs(offsets[0]) > Math.abs(offsets[1]) ? offsets[0] : offsets[1];
+      const side = outer < -10 ? "left" : "right";
       const active = activeEdge === t.id;
       const color = active ? "var(--accent)" : stageColor(source.data.column);
       return {
@@ -230,23 +279,39 @@ const Canvas = ({
       nodesFocusable={false}
       edgesFocusable={false}
       zoomOnDoubleClick={false}
-      panOnScroll
+      panOnScroll={!embedded}
+      panOnDrag={!embedded}
+      zoomOnScroll={!embedded}
+      zoomOnPinch={!embedded}
+      preventScrolling={!embedded}
+      autoPanOnNodeDrag={!embedded}
+      autoPanOnConnect={!embedded}
+      fitView={embedded}
+      fitViewOptions={EMBEDDED_FIT}
       minZoom={0.2}
       maxZoom={1.5}
-      onInit={() => showStart([...positions.values()])}
+      onInit={() => {
+        if (!embedded) showStart([...positions.values()]);
+      }}
     >
       <Background gap={20} size={1.5} color="var(--grid)" />
-      <Controls showInteractive={false} fitViewOptions={{ maxZoom: 1, padding: "48px" }} />
-      <MiniMap pannable zoomable nodeBorderRadius={14} nodeColor={(node: StageNodeType) => stageColor(node.data.column)} />
-      <Panel position="top-left" className="flow-panel">
-        {children}
-        <button type="button" className="btn btn-sm" onClick={align} disabled={!columns.length}>
-          <FlowIcon width={16} height={16} /> Выровнять
-        </button>
-      </Panel>
-      <Panel position="top-right" className="flow-hint">
-        Тяните точку под этапом, чтобы провести стрелку. Клик по стрелке — подпись и удаление.
-      </Panel>
+      {embedded ? (
+        children
+      ) : (
+        <>
+          <Controls showInteractive={false} fitViewOptions={{ maxZoom: 1, padding: "48px" }} />
+          <MiniMap pannable zoomable nodeBorderRadius={14} nodeColor={(node: StageNodeType) => stageColor(node.data.column)} />
+          <Panel position="top-left" className="flow-panel">
+            {children}
+            <button type="button" className="btn btn-sm" onClick={align} disabled={!columns.length}>
+              <FlowIcon width={16} height={16} /> Выровнять
+            </button>
+          </Panel>
+          <Panel position="top-right" className="flow-hint">
+            Тяните точку под этапом, чтобы провести стрелку. Клик по стрелке — подпись и удаление.
+          </Panel>
+        </>
+      )}
     </ReactFlow>
   );
 };

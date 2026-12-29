@@ -7,7 +7,6 @@ import { SORT_TRANSITION } from "./dnd";
 import { AvatarStack } from "./AvatarStack";
 import { CheckIcon, LockIcon, SubtasksIcon, TrashIcon } from "../ui/Icons";
 import { useBoard } from "../../hooks/useBoard";
-import { updateTaskMetaApi } from "../../services/api/workflow.api";
 import { getErrorMessage } from "../../utils/user";
 import "../../css/TaskCard.css";
 
@@ -85,7 +84,7 @@ export const TaskCardOverlay = ({ task }: { task: Task }) => (
 );
 
 export default function TaskCard({ task, columnId, onDelete, dragDisabled }: Props) {
-  const { projectId, openTask, reportError } = useBoard();
+  const { openTask, setCompleted, reportError } = useBoard();
   const [isDeleting, setIsDeleting] = useState(false);
   // оптимистичная галочка: показываем новое значение, пока сервер не подтвердит
   const [pending, setPending] = useState<{ from: boolean; value: boolean } | null>(null);
@@ -114,7 +113,7 @@ export default function TaskCard({ task, columnId, onDelete, dragDisabled }: Pro
     const value = !completed;
     setPending({ from: task.completed, value });
     try {
-      await updateTaskMetaApi(projectId, task.id, { completed: value });
+      await setCompleted(task.id, value);
     } catch (error) {
       setPending(null);
       reportError(getErrorMessage(error, "Не удалось обновить задачу"));

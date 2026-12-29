@@ -13,7 +13,11 @@ const pull = (value: number, start: number, end: number) => {
 };
 
 /** Двигает холст, когда задачу подносят к его краю: так достаются этапы за экраном. */
-export const useDragAutoPan = (wrapRef: RefObject<HTMLElement | null>, onPan: () => void) => {
+export const useDragAutoPan = (
+  wrapRef: RefObject<HTMLElement | null>,
+  onPan: () => void,
+  enabled = true,
+) => {
   const { getViewport, setViewport } = useReactFlow();
   const stopRef = useRef<(() => void) | null>(null);
 
@@ -24,6 +28,7 @@ export const useDragAutoPan = (wrapRef: RefObject<HTMLElement | null>, onPan: ()
 
   const start = () => {
     stop();
+    if (!enabled) return;
     let point: { x: number; y: number } | null = null;
     let frame = 0;
 

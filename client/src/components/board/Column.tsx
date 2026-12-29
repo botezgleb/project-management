@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { createTaskApi } from "../../services/api/tasks.api";
 import TaskCard from "./TaskCard";
 import { toast } from "sonner";
 import { canMove } from "../../utils/flow";
@@ -34,7 +33,7 @@ export default function ColumnComponent({
   const [adding, setAdding] = useState(false);
   const [newTaskTitle, setNewTaskTitle] = useState("");
   const [newTaskDescription, setNewTaskDescription] = useState("");
-  const { projectId, transitions, dragFrom, onlyMine, myId } = useBoard();
+  const { createTask, demo, transitions, dragFrom, onlyMine, myId } = useBoard();
 
   // фильтр «Только мои»: перетаскивание выключаем, позиции считаются по полному списку
   const visibleTasks = onlyMine
@@ -57,7 +56,7 @@ export default function ColumnComponent({
   const handleAddTask = async () => {
     if (!newTaskTitle.trim()) return;
     try {
-      await createTaskApi(newTaskTitle, newTaskDescription, column.id, projectId);
+      await createTask(column.id, newTaskTitle, newTaskDescription);
       setNewTaskTitle("");
       setNewTaskDescription("");
       setAdding(false);
@@ -118,15 +117,17 @@ export default function ColumnComponent({
                   {getInitials(column.responsible.name)}
                 </span>
               )}
-              <ColumnMenu
-                column={column}
-                onRename={() => setIsEditing(true)}
-                onDelete={() => {
-                  if (window.confirm(`Удалить этап «${column.name}» вместе с задачами?`)) {
-                    onDelete(column.id);
-                  }
-                }}
-              />
+              {!demo && (
+                <ColumnMenu
+                  column={column}
+                  onRename={() => setIsEditing(true)}
+                  onDelete={() => {
+                    if (window.confirm(`Удалить этап «${column.name}» вместе с задачами?`)) {
+                      onDelete(column.id);
+                    }
+                  }}
+                />
+              )}
             </div>
           </>
         )}
