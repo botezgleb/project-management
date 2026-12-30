@@ -1,0 +1,115 @@
+import { Link } from "react-router-dom";
+import { useAuth } from "@/features/auth/useAuth";
+import "./About.css";
+import walter from "./photos/walter-white.jpg";
+import jesse from "./photos/jesse.jpg";
+import saul from "./photos/saulgoodman.jfif";
+import barsuk from "./photos/barsuk.jpg";
+import { Footer } from "./Footer";
+
+export const About = () => {
+  const { isAuth } = useAuth();
+
+  return (
+    <div className="about-page">
+      <div className="page about-content">
+      <div className="about-hero">
+        <h1 className="page-title">
+          О нас
+        </h1>
+        <p>
+          Мы создаем инструменты, которые помогают командам воплощать идеи в
+          реальность
+        </p>
+      </div>
+
+      <div className="about-mission panel">
+        <div className="mission-content">
+          <h2>
+            Наша миссия
+          </h2>
+          <p>
+            NONSENSE родился из простой идеи: управление проектами не должно
+            быть сложным. Мы верим, что лучшие результаты достигаются, когда
+            технологии работают на вас, а не против вас.
+          </p>
+          <p>
+            Наша платформа создана для тех, кто ценит простоту, эффективность и
+            гибкость. Без лишних наворотов, только то, что действительно нужно
+            для работы.
+          </p>
+        </div>
+        <div className="mission-stats">
+          <div className="stat-item">
+            <div className="stat-number">2026</div>
+            <div className="stat-label">Год основания</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">1M+</div>
+            <div className="stat-label">Пользователей</div>
+          </div>
+          <div className="stat-item">
+            <div className="stat-number">42к+</div>
+            <div className="stat-label">Команд</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="about-team">
+        <h2>
+          Команда мечты
+        </h2>
+        <p className="team-description">
+          За каждым продуктом стоят люди. Мы - небольшая, но страстная команда
+          разработчиков, дизайнеров и энтузиастов, объединенных общей целью.
+        </p>
+        <div className="team-grid stagger">
+          <div className="team-member panel">
+            <div className="member-photo">
+              <img src={walter} alt="" />
+            </div>
+            <h3>Владимир Белый</h3>
+            <p>Основатель, Lead Developer</p>
+          </div>
+          <div className="team-member panel">
+            <div className="member-photo">
+              <img src={jesse} alt="" />
+            </div>
+            <h3>Евгений Розов</h3>
+            <p>UX/UI Дизайнер</p>
+          </div>
+          <div className="team-member panel">
+            <div className="member-photo">
+              <img src={saul} alt="" />
+            </div>
+            <h3>Александр Добрый</h3>
+            <p>Backend Developer</p>
+          </div>
+          <div className="team-member panel">
+            <div className="member-photo">
+              <img src={barsuk} alt="" />
+            </div>
+            <h3>Алексей Барсуков</h3>
+            <p>Frontend Developer</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="about-cta panel">
+        <h2>Готовы начать?</h2>
+        <p>
+          Присоединяйтесь к сообществу NONSENSE и управляйте проектами с
+          удовольствием
+        </p>
+        <Link
+          to={isAuth ? "/projects" : "/register"}
+          className="btn btn-primary btn-lg"
+        >
+          {isAuth ? "К проектам" : "Зарегистрироваться"}
+        </Link>
+      </div>
+      </div>
+      <Footer />
+    </div>
+  );
+};
