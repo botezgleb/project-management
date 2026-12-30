@@ -12,7 +12,7 @@ const pull = (value: number, start: number, end: number) => {
   return 0;
 };
 
-/** Двигает холст, когда задачу подносят к его краю: так достаются этапы за экраном. */
+// двигает холст, когда задачу подносят к его краю: так достаются этапы за экраном
 export const useDragAutoPan = (
   wrapRef: RefObject<HTMLElement | null>,
   onPan: () => void,

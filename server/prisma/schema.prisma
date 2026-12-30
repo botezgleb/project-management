@@ -90,13 +90,14 @@ model Column {
 
   project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
 
-  // финальная колонка: задачи в ней считаются выполненными
+  // финальная колонка, задачи в ней считаются выполненными
   isDone        Boolean @default(false)
   // ответственный: новые задачи колонки назначаются на него
   responsibleId Int?
   responsible   User?   @relation("ColumnResponsible", fields: [responsibleId], references: [id], onDelete: SetNull)
 
-  // координаты этапа на схеме; null — клиент раскладывает автоматически
+  // координаты этапа на схеме
+  // null - клиент раскладывает автоматически
   x Float?
   y Float?
 
@@ -198,7 +199,7 @@ model friendship {
   @@index([friendId])
 }
 
-// Подзадачи: дерево внутри задачи (parentId → вложенность любой глубины)
+// подзадачи: дерево внутри задачи (parentId → вложенность любой глубины)
 model Subtask {
   id         Int      @id @default(autoincrement())
   taskId     Int
@@ -219,7 +220,7 @@ model Subtask {
   @@index([assigneeId])
 }
 
-// Зависимость: taskId не может быть завершена раньше dependsOnId
+// зависимость: taskId не может быть завершена раньше dependsOnId
 model TaskDependency {
   id          Int      @id @default(autoincrement())
   taskId      Int
@@ -233,7 +234,7 @@ model TaskDependency {
   @@index([dependsOnId])
 }
 
-// Стрелка процесса: из этапа from задачу можно перенести в to
+// стрелка процесса: из этапа from задачу можно перенести в to
 model ColumnTransition {
   id        Int      @id @default(autoincrement())
   projectId Int

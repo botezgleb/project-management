@@ -172,7 +172,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
           <CloseIcon />
         </button>
 
-        {/* ---------- заголовок ---------- */}
+        {/* заголовок */}
         <div className="task-modal-head">
           <button
             type="button"
@@ -230,7 +230,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
           </div>
         )}
 
-        {/* ---------- свойства ---------- */}
+        {/* свойства */}
         <div className="task-props">
           <div className="task-prop">
             <span className="task-prop-label">Этап</span>
@@ -310,7 +310,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
           </div>
         </div>
 
-        {/* ---------- описание ---------- */}
+        {/* описание */}
         <section className="task-section">
           <h3>Описание</h3>
           {descDraft !== null ? (
@@ -343,7 +343,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
           )}
         </section>
 
-        {/* ---------- подзадачи ---------- */}
+        {/* подзадачи */}
         <section className="task-section">
           <h3>
             <SubtasksIcon /> Подзадачи
@@ -367,7 +367,7 @@ export default function TaskModal({ taskId, onClose }: Props) {
           )}
         </section>
 
-        {/* ---------- зависимости ---------- */}
+        {/* зависимости */}
         <section className="task-section">
           <h3>
             <LinkIcon /> Зависимости

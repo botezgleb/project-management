@@ -328,7 +328,7 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
   );
 };
 
-/** Доска на главной: можно трогать без регистрации, ничего не уходит на сервер. */
+// доска на главной: можно трогать без регистрации, ничего не уходит на сервер
 export const DemoBoard = () => {
   const narrow = useSyncExternalStore(subscribe, () => narrowQuery.matches);
   const [run, setRun] = useState(0);

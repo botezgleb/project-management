@@ -1,8 +1,8 @@
 import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import "dotenv/config";
-import type { AccessJwtPayload } from "../types/consts";
-import { prisma } from "../utils/prisma";
+import type { AccessJwtPayload } from "../modules/auth/auth.types";
+import { prisma } from "../common/prisma";
 
 let io: Server;
 

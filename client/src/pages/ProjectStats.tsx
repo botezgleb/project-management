@@ -100,7 +100,7 @@ export const ProjectStats = () => {
         <ProjectTabs projectId={projectId} />
       </div>
 
-      {/* ---------- KPI ---------- */}
+      {/* показатели */}
       <section className="stats-kpis">
         <div className="stat-hero panel">
           <span className="stat-label">Выполнено</span>
@@ -147,7 +147,7 @@ export const ProjectStats = () => {
         </div>
       </section>
 
-      {/* ---------- участники ---------- */}
+      {/* участники */}
       <section className="stats-card panel">
         <div className="stats-card-head">
           <h2 className="section-title">Распределение по участникам</h2>
@@ -216,7 +216,7 @@ export const ProjectStats = () => {
       </section>
 
       <div className="stats-grid">
-        {/* ---------- колонки ---------- */}
+        {/* колонки */}
         <section className="stats-card panel">
           <div className="stats-card-head">
             <h2 className="section-title">Задачи по этапам</h2>
@@ -263,7 +263,7 @@ export const ProjectStats = () => {
           )}
         </section>
 
-        {/* ---------- активность ---------- */}
+        {/* активность */}
         <section className="stats-card panel">
           <div className="stats-card-head">
             <h2 className="section-title">Выполнено за 14 дней</h2>
