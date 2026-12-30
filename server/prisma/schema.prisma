@@ -129,6 +129,8 @@ model Task {
   completed   Boolean   @default(false)
   completedAt DateTime?
 
+  dueDate     DateTime?
+
   taskAssignees TaskAssignee[]
   subtasks      Subtask[]
   // задачи, от которых зависит эта (блокеры)

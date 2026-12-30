@@ -10,11 +10,15 @@ export const taskInclude = {
   },
   subtasks: { select: { completed: true } },
   blockedBy: {
-    select: { dependsOn: { select: { id: true, title: true, completed: true } } },
+    select: {
+      dependsOn: { select: { id: true, title: true, completed: true } },
+    },
   },
 } satisfies Prisma.TaskInclude;
 
-export type TaskWithRelations = Prisma.TaskGetPayload<{ include: typeof taskInclude }>;
+export type TaskWithRelations = Prisma.TaskGetPayload<{
+  include: typeof taskInclude;
+}>;
 
 export const toTaskDTO = (task: TaskWithRelations) => ({
   id: task.id,
@@ -26,6 +30,7 @@ export const toTaskDTO = (task: TaskWithRelations) => ({
   createdAt: task.createdAt,
   completed: task.completed,
   completedAt: task.completedAt,
+  dueDate: task.dueDate,
   assignees: task.taskAssignees.map((a) => a.user),
   subtasksTotal: task.subtasks.length,
   subtasksDone: task.subtasks.filter((s) => s.completed).length,

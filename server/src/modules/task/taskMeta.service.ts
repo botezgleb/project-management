@@ -87,7 +87,12 @@ export const getTaskDetailsService = async (
 export const updateTaskMetaService = async (
   projectId: number,
   rawTaskId: unknown,
-  input: { completed?: unknown; columnId?: unknown; assigneeIds?: unknown },
+  input: {
+    completed?: unknown;
+    columnId?: unknown;
+    assigneeIds?: unknown;
+    dueDate?: unknown;
+  },
   actorId: number,
 ) => {
   const taskId = toPositiveInt(rawTaskId, "ID задачи");
@@ -208,6 +213,29 @@ export const updateTaskMetaService = async (
         }),
       );
     }
+    touched = true;
+  }
+
+  if (input.dueDate !== undefined) {
+    let dueDate: Date | null;
+
+    if (input.dueDate === null || input.dueDate === "") {
+      dueDate = null;
+    } else if (typeof input.dueDate === "string") {
+      const parsed = new Date(input.dueDate);
+      if (Number.isNaN(parsed.getTime())) {
+        throw new Error("Некорректный формат dueDate");
+      }
+
+      dueDate = parsed;
+    } else {
+      throw new Error("dueDate должна быть строкой или null");
+    }
+
+    await prisma.task.update({
+      where: { id: task.id },
+      data: { dueDate },
+    });
     touched = true;
   }
 
