@@ -5,7 +5,12 @@ import { useViewportStore } from "@xyflow/react";
 import type { Task } from "../types/task";
 import { SORT_TRANSITION } from "../model/dnd";
 import { AvatarStack } from "./AvatarStack";
-import { CheckIcon, LockIcon, SubtasksIcon, TrashIcon } from "@/shared/ui/Icons";
+import {
+  CheckIcon,
+  LockIcon,
+  SubtasksIcon,
+  TrashIcon,
+} from "@/shared/ui/Icons";
 import { useBoard } from "../hooks/useBoard";
 import { getErrorMessage } from "@/shared/utils/user";
 import "./TaskCard.css";
@@ -25,10 +30,18 @@ interface BodyProps {
 }
 
 // чистая разметка карточки — используется и в списке, и в оверлее перетаскивания
-export const TaskCardBody = ({ task, completed = task.completed, onToggle, actions }: BodyProps) => {
+export const TaskCardBody = ({
+  task,
+  completed = task.completed,
+  onToggle,
+  actions,
+}: BodyProps) => {
   const pendingBlockers = task.blockedBy.filter((b) => !b.completed);
   const hasMeta =
-    task.subtasksTotal > 0 || task.assignees.length > 0 || (task.isBlocked && !completed);
+    task.subtasksTotal > 0 ||
+    task.assignees.length > 0 ||
+    task.dueDate !== null ||
+    (task.isBlocked && !completed);
 
   return (
     <>
@@ -37,7 +50,9 @@ export const TaskCardBody = ({ task, completed = task.completed, onToggle, actio
         className={`task-check ${completed ? "checked" : ""}`}
         onClick={onToggle}
         onPointerDown={(e) => e.stopPropagation()}
-        aria-label={completed ? "Отметить невыполненной" : "Отметить выполненной"}
+        aria-label={
+          completed ? "Отметить невыполненной" : "Отметить выполненной"
+        }
         aria-pressed={completed}
         tabIndex={onToggle ? 0 : -1}
       >
@@ -46,7 +61,9 @@ export const TaskCardBody = ({ task, completed = task.completed, onToggle, actio
 
       <div className="task-content">
         <h4 className="task-title">{task.title}</h4>
-        {task.description && <p className="task-description">{task.description}</p>}
+        {task.description && (
+          <p className="task-description">{task.description}</p>
+        )}
 
         {hasMeta && (
           <div className="task-meta">
@@ -67,6 +84,7 @@ export const TaskCardBody = ({ task, completed = task.completed, onToggle, actio
               </span>
             )}
             <span className="task-meta-spacer" />
+            {task.dueDate && <span>{task.dueDate.slice(0, 10)}</span>}
             <AvatarStack users={task.assignees} />
           </div>
         )}
@@ -78,32 +96,53 @@ export const TaskCardBody = ({ task, completed = task.completed, onToggle, actio
 };
 
 export const TaskCardOverlay = ({ task }: { task: Task }) => (
-  <div className={`task-card drag-overlay-item ${task.completed ? "is-completed" : ""}`}>
+  <div
+    className={`task-card drag-overlay-item ${task.completed ? "is-completed" : ""}`}
+  >
     <TaskCardBody task={task} />
   </div>
 );
 
-export default function TaskCard({ task, columnId, onDelete, dragDisabled }: Props) {
+export default function TaskCard({
+  task,
+  columnId,
+  onDelete,
+  dragDisabled,
+}: Props) {
   const { openTask, setCompleted, reportError } = useBoard();
   const [isDeleting, setIsDeleting] = useState(false);
   // оптимистичная галочка: показываем новое значение, пока сервер не подтвердит
-  const [pending, setPending] = useState<{ from: boolean; value: boolean } | null>(null);
-  const completed = pending && pending.from === task.completed ? pending.value : task.completed;
+  const [pending, setPending] = useState<{
+    from: boolean;
+    value: boolean;
+  } | null>(null);
+  const completed =
+    pending && pending.from === task.completed ? pending.value : task.completed;
 
   const zoom = useViewportStore((s) => s.transform[2]);
 
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({
-      id: task.id,
-      data: { type: "task", columnId },
-      disabled: dragDisabled,
-      transition: SORT_TRANSITION,
-    });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: task.id,
+    data: { type: "task", columnId },
+    disabled: dragDisabled,
+    transition: SORT_TRANSITION,
+  });
 
   const style: React.CSSProperties = {
     // dnd-kit считает в пикселях экрана, а карточка живёт внутри масштаба холста
     transform: CSS.Translate.toString(
-      transform && { ...transform, x: transform.x / zoom, y: transform.y / zoom },
+      transform && {
+        ...transform,
+        x: transform.x / zoom,
+        y: transform.y / zoom,
+      },
     ),
     transition,
   };

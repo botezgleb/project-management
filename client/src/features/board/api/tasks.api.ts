@@ -61,5 +61,10 @@ export const getTaskDetailsApi = async (projectId: number, taskId: number) =>
 export const updateTaskMetaApi = async (
   projectId: number,
   taskId: number,
-  data: { completed?: boolean; columnId?: number; assigneeIds?: number[] },
+  data: {
+    completed?: boolean;
+    columnId?: number;
+    assigneeIds?: number[];
+    dueDate?: string | null;
+  },
 ) => (await api.patch<Task>(`${base(projectId)}/tasks/${taskId}`, data)).data;

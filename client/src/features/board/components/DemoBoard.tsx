@@ -25,7 +25,12 @@ interface DemoState {
   transitions: Transition[];
 }
 
-const task = (id: number, columnId: number, title: string, extra: Partial<Task> = {}): Task => ({
+const task = (
+  id: number,
+  columnId: number,
+  title: string,
+  extra: Partial<Task> = {},
+): Task => ({
   id,
   title,
   columnId,
@@ -34,6 +39,7 @@ const task = (id: number, columnId: number, title: string, extra: Partial<Task> 
   createdAt: "",
   completed: false,
   completedAt: null,
+  dueDate: null,
   assignees: [],
   subtasksTotal: 0,
   subtasksDone: 0,
@@ -42,7 +48,12 @@ const task = (id: number, columnId: number, title: string, extra: Partial<Task> 
   ...extra,
 });
 
-const stage = (id: number, name: string, tasks: Task[], isDone = false): ColumnWithTasks => ({
+const stage = (
+  id: number,
+  name: string,
+  tasks: Task[],
+  isDone = false,
+): ColumnWithTasks => ({
   id,
   name,
   projectId: 0,
@@ -51,16 +62,30 @@ const stage = (id: number, name: string, tasks: Task[], isDone = false): ColumnW
   tasks,
 });
 
-const arrow = (id: number, fromId: number, toId: number, label: string | null = null) => ({
+const arrow = (
+  id: number,
+  fromId: number,
+  toId: number,
+  label: string | null = null,
+) => ({
   id,
   fromId,
   toId,
   label,
 });
 
-const WIDE: Record<number, [number, number]> = { 1: [200, 0], 2: [0, 290], 3: [400, 290], 4: [200, 540] };
+const WIDE: Record<number, [number, number]> = {
+  1: [200, 0],
+  2: [0, 290],
+  3: [400, 290],
+  4: [200, 540],
+};
 // на телефоне схема без ветвления, чтобы карточки остались читаемыми
-const NARROW: Record<number, [number, number]> = { 1: [0, 0], 3: [0, 290], 4: [0, 540] };
+const NARROW: Record<number, [number, number]> = {
+  1: [0, 0],
+  3: [0, 290],
+  4: [0, 540],
+};
 
 const createDemo = (narrow: boolean): DemoState => {
   const at = narrow ? NARROW : WIDE;
@@ -78,7 +103,11 @@ const createDemo = (narrow: boolean): DemoState => {
       }),
     ]),
     stage(2, "Дизайн", [design]),
-    stage(3, "Разработка", narrow ? [design] : [task(4, 3, "Поиск по проектам")]),
+    stage(
+      3,
+      "Разработка",
+      narrow ? [design] : [task(4, 3, "Поиск по проектам")],
+    ),
     stage(4, "Готово", [], true),
   ];
   const transitions = [
@@ -89,7 +118,9 @@ const createDemo = (narrow: boolean): DemoState => {
     arrow(5, 4, 3, narrow ? null : "нашли ошибку"),
   ];
   return {
-    columns: columns.filter((c) => at[c.id]).map((c) => ({ ...c, x: at[c.id][0], y: at[c.id][1] })),
+    columns: columns
+      .filter((c) => at[c.id])
+      .map((c) => ({ ...c, x: at[c.id][0], y: at[c.id][1] })),
     transitions: transitions.filter((t) => at[t.fromId] && at[t.toId]),
   };
 };
@@ -104,7 +135,11 @@ const refreshBlocks = (columns: ColumnWithTasks[]) => {
       const blockedBy = t.blockedBy
         .filter((b) => tasks.has(b.id))
         .map((b) => ({ ...b, completed: tasks.get(b.id)!.completed }));
-      return { ...t, blockedBy, isBlocked: blockedBy.some((b) => !b.completed) };
+      return {
+        ...t,
+        blockedBy,
+        isBlocked: blockedBy.some((b) => !b.completed),
+      };
     }),
   }));
 };
@@ -115,28 +150,43 @@ const subscribe = (callback: () => void) => {
   return () => narrowQuery.removeEventListener("change", callback);
 };
 
-const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => {
+const Demo = ({
+  narrow,
+  onReset,
+}: {
+  narrow: boolean;
+  onReset: () => void;
+}) => {
   const navigate = useNavigate();
   const { isAuth } = useAuth();
   const sensors = useBoardSensors(5);
-  const [{ columns, transitions }, setState] = useState(() => createDemo(narrow));
+  const [{ columns, transitions }, setState] = useState(() =>
+    createDemo(narrow),
+  );
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [nextId, setNextId] = useState(100);
   const [moved, setMoved] = useState(false);
   const [connected, setConnected] = useState(false);
   const [unblocked, setUnblocked] = useState(false);
 
-  const updateColumns = (update: (columns: ColumnWithTasks[]) => ColumnWithTasks[]) => {
+  const updateColumns = (
+    update: (columns: ColumnWithTasks[]) => ColumnWithTasks[],
+  ) => {
     const next = refreshBlocks(update(columns));
-    if (next.some((c) => c.tasks.some((t) => t.id === BLOCKED && !t.isBlocked))) setUnblocked(true);
+    if (next.some((c) => c.tasks.some((t) => t.id === BLOCKED && !t.isBlocked)))
+      setUnblocked(true);
     setState((state) => ({ ...state, columns: next }));
   };
 
-  const updateTransitions = (update: (transitions: Transition[]) => Transition[]) =>
+  const updateTransitions = (
+    update: (transitions: Transition[]) => Transition[],
+  ) =>
     setState((state) => ({ ...state, transitions: update(state.transitions) }));
 
   const denyBlocked = (t: Task) => {
-    const names = t.blockedBy.filter((b) => !b.completed).map((b) => `«${b.title}»`);
+    const names = t.blockedBy
+      .filter((b) => !b.completed)
+      .map((b) => `«${b.title}»`);
     toast.error(`Сначала нужно выполнить ${names.join(", ")}`);
   };
 
@@ -153,14 +203,18 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
           if (c.id !== fromId) return c;
           const from = c.tasks.findIndex((t) => t.id === active.id);
           const to = c.tasks.findIndex((t) => t.id === over.id);
-          return from < 0 || to < 0 ? c : { ...c, tasks: arrayMove(c.tasks, from, to) };
+          return from < 0 || to < 0
+            ? c
+            : { ...c, tasks: arrayMove(c.tasks, from, to) };
         }),
       );
       return;
     }
 
     if (!canMove(transitions, fromId, toId)) {
-      toast.error("Между этими этапами нет стрелки. Проведите её — и переход откроется");
+      toast.error(
+        "Между этими этапами нет стрелки. Проведите её — и переход откроется",
+      );
       return;
     }
     const source = columns.find((c) => c.id === fromId);
@@ -170,12 +224,20 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
       denyBlocked(dragged);
       return;
     }
-    const completed = target.isDone ? true : source.isDone ? false : dragged.completed;
+    const completed = target.isDone
+      ? true
+      : source.isDone
+        ? false
+        : dragged.completed;
     updateColumns((prev) =>
       prev.map((c) => {
-        if (c.id === fromId) return { ...c, tasks: c.tasks.filter((t) => t.id !== dragged.id) };
+        if (c.id === fromId)
+          return { ...c, tasks: c.tasks.filter((t) => t.id !== dragged.id) };
         if (c.id === toId)
-          return { ...c, tasks: [...c.tasks, { ...dragged, columnId: toId, completed }] };
+          return {
+            ...c,
+            tasks: [...c.tasks, { ...dragged, columnId: toId, completed }],
+          };
         return c;
       }),
     );
@@ -192,7 +254,11 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
     setConnected(true);
   };
 
-  const createTask = async (columnId: number, title: string, description: string) => {
+  const createTask = async (
+    columnId: number,
+    title: string,
+    description: string,
+  ) => {
     updateColumns((prev) =>
       prev.map((c) =>
         c.id === columnId
@@ -200,7 +266,10 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
               ...c,
               tasks: [
                 ...c.tasks,
-                task(nextId, columnId, title.trim(), { description, completed: Boolean(c.isDone) }),
+                task(nextId, columnId, title.trim(), {
+                  description,
+                  completed: Boolean(c.isDone),
+                }),
               ],
             }
           : c,
@@ -210,7 +279,9 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
   };
 
   const setCompleted = async (taskId: number, completed: boolean) => {
-    const current = columns.flatMap((c) => c.tasks).find((t) => t.id === taskId);
+    const current = columns
+      .flatMap((c) => c.tasks)
+      .find((t) => t.id === taskId);
     if (completed && current?.isBlocked) {
       denyBlocked(current);
       throw new Error("blocked");
@@ -226,11 +297,15 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
   const handlers = {
     onDelete: async () => {},
     onUpdate: async (columnId: number, name: string) =>
-      updateColumns((prev) => prev.map((c) => (c.id === columnId ? { ...c, name } : c))),
+      updateColumns((prev) =>
+        prev.map((c) => (c.id === columnId ? { ...c, name } : c)),
+      ),
     onTaskDelete: async (columnId: number, taskId: number) =>
       updateColumns((prev) =>
         prev.map((c) =>
-          c.id === columnId ? { ...c, tasks: c.tasks.filter((t) => t.id !== taskId) } : c,
+          c.id === columnId
+            ? { ...c, tasks: c.tasks.filter((t) => t.id !== taskId) }
+            : c,
         ),
       ),
   };
@@ -253,9 +328,18 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
     });
 
   const steps = [
-    { done: moved, text: "Перетащите задачу на следующий этап: пустит только по стрелке" },
-    { done: connected, text: "Потяните точку под этапом к другому — появится новый путь" },
-    { done: unblocked, text: "Выполните «Макет профиля», и «Экран профиля» разблокируется" },
+    {
+      done: moved,
+      text: "Перетащите задачу на следующий этап: пустит только по стрелке",
+    },
+    {
+      done: connected,
+      text: "Потяните точку под этапом к другому — появится новый путь",
+    },
+    {
+      done: unblocked,
+      text: "Выполните «Макет профиля», и «Экран профиля» разблокируется",
+    },
   ];
 
   return (
@@ -265,7 +349,9 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
         <ol>
           {steps.map(({ done, text }, i) => (
             <li key={text} className={done ? "is-done" : ""}>
-              <span className="demo-step-mark">{done ? <CheckIcon aria-label="Готово" /> : i + 1}</span>
+              <span className="demo-step-mark">
+                {done ? <CheckIcon aria-label="Готово" /> : i + 1}
+              </span>
               {text}
             </li>
           ))}
@@ -293,7 +379,10 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
           collisionDetection={detectCollisions}
           autoScroll={{ canScroll: (el) => el.classList.contains("tasks") }}
           onDragStart={({ active }) =>
-            setActiveTask(columns.flatMap((c) => c.tasks).find((t) => t.id === active.id) ?? null)
+            setActiveTask(
+              columns.flatMap((c) => c.tasks).find((t) => t.id === active.id) ??
+                null,
+            )
           }
           onDragEnd={handleDragEnd}
           onDragCancel={() => setActiveTask(null)}
@@ -306,9 +395,13 @@ const Demo = ({ narrow, onReset }: { narrow: boolean; onReset: () => void }) => 
               handlers={handlers}
               onConnect={handleConnect}
               onRename={(id, label) =>
-                updateTransitions((prev) => prev.map((t) => (t.id === id ? { ...t, label } : t)))
+                updateTransitions((prev) =>
+                  prev.map((t) => (t.id === id ? { ...t, label } : t)),
+                )
               }
-              onRemove={(id) => updateTransitions((prev) => prev.filter((t) => t.id !== id))}
+              onRemove={(id) =>
+                updateTransitions((prev) => prev.filter((t) => t.id !== id))
+              }
               onLayout={handleLayout}
             />
           </div>
@@ -333,5 +426,11 @@ export const DemoBoard = () => {
   const narrow = useSyncExternalStore(subscribe, () => narrowQuery.matches);
   const [run, setRun] = useState(0);
 
-  return <Demo key={`${narrow}-${run}`} narrow={narrow} onReset={() => setRun((n) => n + 1)} />;
+  return (
+    <Demo
+      key={`${narrow}-${run}`}
+      narrow={narrow}
+      onReset={() => setRun((n) => n + 1)}
+    />
+  );
 };

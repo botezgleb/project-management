@@ -16,6 +16,7 @@ export interface Task {
   createdAt: string;
   completed: boolean;
   completedAt: string | null;
+  dueDate: string | null;
   assignees: PublicUser[];
   subtasksTotal: number;
   subtasksDone: number;

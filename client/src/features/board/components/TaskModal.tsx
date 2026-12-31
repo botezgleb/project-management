@@ -119,7 +119,14 @@ export default function TaskModal({ taskId, onClose }: Props) {
     const title = titleDraft.trim();
     if (!title || title === task.title) return;
     run(
-      () => updateTaskApi(title, task.description ?? "", projectId, task.columnId, task.id),
+      () =>
+        updateTaskApi(
+          title,
+          task.description ?? "",
+          projectId,
+          task.columnId,
+          task.id,
+        ),
       "Не удалось переименовать задачу",
     );
   };
@@ -129,7 +136,14 @@ export default function TaskModal({ taskId, onClose }: Props) {
     setDescDraft(null);
     if (description === (task.description ?? "")) return;
     run(
-      () => updateTaskApi(task.title, description, projectId, task.columnId, task.id),
+      () =>
+        updateTaskApi(
+          task.title,
+          description,
+          projectId,
+          task.columnId,
+          task.id,
+        ),
       "Не удалось сохранить описание",
     );
   };
@@ -138,7 +152,10 @@ export default function TaskModal({ taskId, onClose }: Props) {
     const next = assigneeIds.includes(userId)
       ? assigneeIds.filter((id) => id !== userId)
       : [...assigneeIds, userId];
-    run(() => updateTaskMetaApi(projectId, task.id, { assigneeIds: next }), "Не удалось назначить");
+    run(
+      () => updateTaskMetaApi(projectId, task.id, { assigneeIds: next }),
+      "Не удалось назначить",
+    );
   };
 
   const handleDelete = async () => {
@@ -168,7 +185,11 @@ export default function TaskModal({ taskId, onClose }: Props) {
         aria-modal="true"
         aria-label={task.title}
       >
-        <button className="icon-btn task-modal-close" onClick={onClose} title="Закрыть">
+        <button
+          className="icon-btn task-modal-close"
+          onClick={onClose}
+          title="Закрыть"
+        >
           <CloseIcon />
         </button>
 
@@ -179,11 +200,16 @@ export default function TaskModal({ taskId, onClose }: Props) {
             className={`task-check large ${task.completed ? "checked" : ""}`}
             onClick={() =>
               run(
-                () => updateTaskMetaApi(projectId, task.id, { completed: !task.completed }),
+                () =>
+                  updateTaskMetaApi(projectId, task.id, {
+                    completed: !task.completed,
+                  }),
                 "Не удалось обновить задачу",
               )
             }
-            aria-label={task.completed ? "Отметить невыполненной" : "Отметить выполненной"}
+            aria-label={
+              task.completed ? "Отметить невыполненной" : "Отметить выполненной"
+            }
           >
             <CheckIcon />
           </button>
@@ -239,7 +265,10 @@ export default function TaskModal({ taskId, onClose }: Props) {
               value={task.columnId}
               onChange={(e) =>
                 run(
-                  () => updateTaskMetaApi(projectId, task.id, { columnId: Number(e.target.value) }),
+                  () =>
+                    updateTaskMetaApi(projectId, task.id, {
+                      columnId: Number(e.target.value),
+                    }),
                   "Не удалось перенести задачу",
                 )
               }
@@ -262,7 +291,10 @@ export default function TaskModal({ taskId, onClose }: Props) {
             <div className="task-assignees">
               {task.assignees.map((a) => (
                 <span key={a.id} className="assignee-chip">
-                  <span className="avatar" style={{ width: 22, height: 22, fontSize: 9 }}>
+                  <span
+                    className="avatar"
+                    style={{ width: 22, height: 22, fontSize: 9 }}
+                  >
                     {getInitials(a.name)}
                   </span>
                   {a.name}
@@ -276,7 +308,11 @@ export default function TaskModal({ taskId, onClose }: Props) {
                 </span>
               ))}
               {!assigneeIds.includes(myId ?? -1) && myId && (
-                <button type="button" className="btn btn-sm btn-ghost" onClick={() => toggleAssignee(myId)}>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-ghost"
+                  onClick={() => toggleAssignee(myId)}
+                >
                   Взять себе
                 </button>
               )}
@@ -303,6 +339,24 @@ export default function TaskModal({ taskId, onClose }: Props) {
           )}
 
           <div className="task-prop">
+            <span className="task-prop-label">Срок</span>
+            <input
+              type="date"
+              className="input"
+              value={task.dueDate === null ? "" : task.dueDate.slice(0, 10)}
+              onChange={(e) => {
+                run(
+                  () =>
+                    updateTaskMetaApi(projectId, task.id, {
+                      dueDate: e.target.value,
+                    }),
+                  "Не удалось перенести задачу",
+                );
+              }}
+            />
+          </div>
+
+          <div className="task-prop">
             <span className="task-prop-label">Создана</span>
             <span className="task-prop-value">
               <CalendarIcon /> {created}
@@ -324,10 +378,16 @@ export default function TaskModal({ taskId, onClose }: Props) {
                 autoFocus
               />
               <div className="task-desc-actions">
-                <button className="btn btn-sm" onClick={() => setDescDraft(null)}>
+                <button
+                  className="btn btn-sm"
+                  onClick={() => setDescDraft(null)}
+                >
                   Отмена
                 </button>
-                <button className="btn btn-sm btn-primary" onClick={saveDescription}>
+                <button
+                  className="btn btn-sm btn-primary"
+                  onClick={saveDescription}
+                >
                   Сохранить
                 </button>
               </div>
@@ -378,8 +438,14 @@ export default function TaskModal({ taskId, onClose }: Props) {
             {details?.blockedBy.length ? (
               <ul className="dep-list">
                 {details.blockedBy.map((d) => (
-                  <li key={d.id} className={`dep-item ${d.completed ? "is-done" : ""}`}>
-                    <span className="dep-status" aria-label={d.completed ? "Выполнена" : "Не выполнена"}>
+                  <li
+                    key={d.id}
+                    className={`dep-item ${d.completed ? "is-done" : ""}`}
+                  >
+                    <span
+                      className="dep-status"
+                      aria-label={d.completed ? "Выполнена" : "Не выполнена"}
+                    >
                       {d.completed ? <CheckIcon /> : <LockIcon />}
                     </span>
                     <span className="dep-title">{d.title}</span>
@@ -389,7 +455,10 @@ export default function TaskModal({ taskId, onClose }: Props) {
                       className="icon-btn"
                       title="Убрать зависимость"
                       onClick={() =>
-                        run(() => removeDependencyApi(projectId, task.id, d.id), "Не удалось убрать зависимость")
+                        run(
+                          () => removeDependencyApi(projectId, task.id, d.id),
+                          "Не удалось убрать зависимость",
+                        )
                       }
                     >
                       <CloseIcon />
@@ -410,11 +479,16 @@ export default function TaskModal({ taskId, onClose }: Props) {
                   onChange={(e) => {
                     const id = Number(e.target.value);
                     if (id) {
-                      run(() => addDependencyApi(projectId, task.id, id), "Не удалось добавить зависимость");
+                      run(
+                        () => addDependencyApi(projectId, task.id, id),
+                        "Не удалось добавить зависимость",
+                      );
                     }
                   }}
                 >
-                  <option value="">Добавить задачу, которую нужно сделать раньше…</option>
+                  <option value="">
+                    Добавить задачу, которую нужно сделать раньше…
+                  </option>
                   {dependencyCandidates.map((t) => (
                     <option key={t.id} value={t.id}>
                       {t.title} — {t.columnName}
@@ -430,8 +504,13 @@ export default function TaskModal({ taskId, onClose }: Props) {
               <span className="dep-group-label">Блокирует</span>
               <ul className="dep-list">
                 {details.blocking.map((d) => (
-                  <li key={d.id} className={`dep-item ${d.completed ? "is-done" : ""}`}>
-                    <span className="dep-status">{d.completed ? <CheckIcon /> : <LinkIcon />}</span>
+                  <li
+                    key={d.id}
+                    className={`dep-item ${d.completed ? "is-done" : ""}`}
+                  >
+                    <span className="dep-status">
+                      {d.completed ? <CheckIcon /> : <LinkIcon />}
+                    </span>
                     <span className="dep-title">{d.title}</span>
                     <span className="dep-column">{d.columnName}</span>
                   </li>
@@ -442,7 +521,11 @@ export default function TaskModal({ taskId, onClose }: Props) {
         </section>
 
         <div className="modal-actions task-modal-footer">
-          <button className="btn btn-danger" onClick={handleDelete} disabled={deleting}>
+          <button
+            className="btn btn-danger"
+            onClick={handleDelete}
+            disabled={deleting}
+          >
             <TrashIcon /> {deleting ? "Удаление..." : "Удалить задачу"}
           </button>
           <span className="task-modal-spacer" />
