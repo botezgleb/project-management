@@ -1,185 +1,131 @@
+<div align="center">
+
+<img src="./client/public/logo.svg" width="72" alt="Логотип Nonsense" />
+
 # NONSENSE
 
-<p align="center">
-  <img src="./screenshots/main.png" width="800"/>
-</p>
+**Канбан, в котором процесс можно нарисовать**
 
-NONSENSE — fullstack платформа для управления проектами и задачами с поддержкой Kanban-досок, drag-and-drop, realtime-обновлений и системой командной работы.
+Этапы идут сверху вниз, стрелки показывают, куда задача может уйти дальше,<br/>
+а вся команда видит изменения в реальном времени.
+
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Express](https://img.shields.io/badge/Express_5-000000?style=for-the-badge&logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+[Возможности](#возможности) · [Скриншоты](#скриншоты) · [Технологии](#технологии) · [Запуск](#запуск) · [API](#api)
+
+<img src="./screenshots/process.png" width="900" alt="Доска проекта: этапы соединены стрелками" />
+
+</div>
 
 ## Возможности
 
-### Аутентификация
-- Регистрация и вход пользователей
-- JWT авторизация
-- Access / Refresh токены
-- Middleware для защиты API
-- Разграничение ролей:
-  - USER
-  - ADMIN
+| Что | Как работает |
+|---|---|
+| 🧭 **Доска-процесс** | Этапы на холсте с зумом и мини-картой, стрелки с ветвлениями, возвратами и подписями |
+| 🚦 **Переходы по правилам** | Задачу можно перенести только по стрелке, каждый переход проверяет сервер |
+| 🔗 **Зависимости** | Граф «кто кого ждёт» с защитой от циклов и подсветкой самой длинной цепочки |
+| ⏰ **Сроки** | Дедлайн у задачи, просроченные выделяются красным |
+| ✅ **Задачи** | Исполнители, описание и подзадачи любой вложенности |
+| ⚡ **Realtime** | Изменения на доске сразу видны всем участникам |
+| 👥 **Команда** | Поиск коллег, заявки, приглашения в проект, роли владельца и участника |
+| 📊 **Статистика** | Прогресс по этапам и участникам, выполненные задачи за 14 дней |
+| 🌗 **Две темы** | Светлая и тёмная, по умолчанию как в системе |
+| 🎮 **Демо без регистрации** | Живую доску можно попробовать прямо на главной |
 
-### Управление проектами
-- Создание проектов
-- Редактирование проектов
-- Удаление проектов
-- Описание проекта
-- Система участников проекта
-- Роли участников:
-  - OWNER
-  - MEMBER
+## Скриншоты
 
-### Доска-процесс
-- Этапы располагаются сверху вниз на холсте с зумом и мини-картой
-- Стрелки между этапами: ветвления, слияния, возвраты, подписи
-- Автоматическая раскладка схемы («Выровнять») и ручное расположение
-- Drag-and-drop задач внутри этапа и между этапами
-- Сервер разрешает переносить задачу только по стрелкам (если у этапа нет исходящих стрелок — в любой этап)
-
-### Зависимости задач
-- Граф «что кого ждёт» с защитой от циклов
-- Подсветка самой длинной цепочки незавершённых задач
-- Задачу нельзя завершить, пока не завершены блокирующие её задачи
-
-### Управление задачами
-- Создание задач
-- Редактирование задач
-- Удаление задач
-- Поддержка описания задачи
-- Модальное окно просмотра задачи
-- Назначение исполнителей
-- Срок выполнения и подсветка просроченных задач
-- Хранение автора задачи
-- Работа с позициями внутри колонок
-
-### Оформление
-- Светлая и тёмная темы: по умолчанию как в системе, выбор запоминается
-- Боковое меню и нейтральный интерфейс: цветом выделены только этапы процесса
-- Интерактивная доска на главной: попробовать процесс можно без регистрации
-
-### Realtime-функциональность
-- WebSocket соединение через Socket.IO
-- Realtime обновление доски
-- Синхронизация изменений между пользователями
-
-### Система друзей
-- Поиск пользователей по username
-- Отправка заявок в друзья
-- Принятие и отклонение заявок
-- Список друзей
-- Приглашение друзей в проекты
-
-### Безопасность
-- JWT проверка запросов
-- Защита приватных маршрутов
-- Хеширование паролей
-- CORS настройки
-- Проверка прав доступа к проектам
+<table>
+  <tr>
+    <td width="50%"><img src="./screenshots/main.png" alt="Главная страница, светлая тема" /></td>
+    <td width="50%"><img src="./screenshots/main2.png" alt="Главная страница, тёмная тема" /></td>
+  </tr>
+  <tr>
+    <td align="center">Главная, светлая тема</td>
+    <td align="center">Главная, тёмная тема</td>
+  </tr>
+  <tr>
+    <td><img src="./screenshots/dependencies.png" alt="Карта зависимостей" /></td>
+    <td><img src="./screenshots/task-modal.png" alt="Окно задачи" /></td>
+  </tr>
+  <tr>
+    <td align="center">Карта зависимостей</td>
+    <td align="center">Окно задачи</td>
+  </tr>
+  <tr>
+    <td><img src="./screenshots/projects.png" alt="Список проектов" /></td>
+    <td><img src="./screenshots/login.png" alt="Страница входа" /></td>
+  </tr>
+  <tr>
+    <td align="center">Проекты</td>
+    <td align="center">Вход</td>
+  </tr>
+</table>
 
 ## Технологии
 
-### Backend
-- Node.js
-- Express
-- TypeScript
-- Prisma
-- PostgreSQL
-- JWT
-- bcrypt
-- Socket.IO
+**Клиент**
 
-### Frontend
-- React
-- TypeScript
-- Vite
-- Axios
-- React Router DOM
-- DnD Kit
-- React Flow (@xyflow/react), dagre
-- Socket.IO Client
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
+![React Router](https://img.shields.io/badge/React_Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white)
+![React Flow](https://img.shields.io/badge/React_Flow-FF0072?style=flat-square)
+![dnd kit](https://img.shields.io/badge/dnd_kit-17171A?style=flat-square)
+![Axios](https://img.shields.io/badge/Axios-5A29E4?style=flat-square&logo=axios&logoColor=white)
 
-### База данных
-- PostgreSQL
-- Prisma ORM
+**Сервер**
 
-### Инфраструктура
-- Docker, Docker Compose
-- nginx
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=flat-square&logo=express&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-2D3748?style=flat-square&logo=prisma&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?style=flat-square&logo=socketdotio&logoColor=white)
+![JWT](https://img.shields.io/badge/JWT-000000?style=flat-square&logo=jsonwebtokens&logoColor=white)
 
----
+**Инфраструктура**
 
-## Архитектура проекта
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![nginx](https://img.shields.io/badge/nginx-009639?style=flat-square&logo=nginx&logoColor=white)
 
-### Архитектура сервера
+## Запуск
 
-Route → Controller → Service → Repository → Prisma → PostgreSQL
+### Через Docker
 
-### Используемые middleware
-- authMiddleware - для доступа к защищенным эндпоинтам
-- projectRoleMiddleware - для использования возможностей, доступных определенным ролям, например, только владелец проекта имеет право изменять название проекта
-- projectAccessMiddleware - для доступа к проекту
-
----
-
-## Установка и запуск
-
-### 1. Клонирование проекта
+Нужен только [Docker](https://www.docker.com/).
 
 ```bash
 git clone https://github.com/botezgleb/project-management.git
-
 cd project-management
 ```
 
----
-
-## Быстрый запуск через Docker
-
-Нужен только установленный [Docker](https://www.docker.com/). Node.js и PostgreSQL отдельно ставить не нужно.
-
-1. Создайте файл `server/.env`:
+Создайте файл `server/.env`:
 
 ```env
 ACCESS_SECRET_KEY=your_access_secret
 REFRESH_SECRET_KEY=your_refresh_secret
 ```
 
-2. Запустите проект из корневой папки:
+Запустите проект и откройте http://localhost:8080:
 
 ```bash
 docker compose up --build
 ```
 
-3. Откройте http://localhost:8080
+Миграции применятся сами. Остановить проект можно командой `docker compose down`, данные при этом сохранятся.
 
-Миграции базы данных применяются автоматически при запуске сервера.
+<details>
+<summary><b>Без Docker, для разработки</b></summary>
 
-| Контейнер | Назначение |
-|---|---|
-| `web` | nginx: раздаёт собранный клиент, передаёт `/api` и WebSocket серверу |
-| `server` | Express, Prisma и Socket.IO |
-| `db` | PostgreSQL, данные хранятся в отдельном томе |
+<br/>
 
-Остановить проект:
+Понадобятся Node.js и PostgreSQL.
 
-```bash
-docker compose down
-```
-
-Данные при этом сохраняются. Чтобы удалить и их, добавьте флаг `-v`.
-
----
-
-## Запуск без Docker
-
-## Backend
-
-### 2. Установка зависимостей
-
-```bash
-cd server
-npm install
-```
-
-### 3. Создание `.env`
+**1. Файл `server/.env`**
 
 ```env
 DATABASE_URL=postgresql://user:password@localhost:5432/project-management
@@ -189,210 +135,100 @@ CLIENT_URL=http://localhost:5173
 SERVER_PORT=3000
 ```
 
-### 4. Prisma
+**2. Сервер**
 
 ```bash
+cd server
+npm install
 npx prisma migrate dev
-
-npx prisma generate
-```
-
-### 5. Запуск backend
-
-```bash
 npm run dev
 ```
 
----
-
-## Frontend
-
-### 6. Установка зависимостей
+**3. Клиент, в другом терминале**
 
 ```bash
 cd client
 npm install
-```
-
-### 7. Запуск frontend
-
-```bash
 npm run dev
 ```
 
----
+Приложение откроется на http://localhost:5173.
 
-## Скриншоты
+</details>
 
-### Главная страница
+## Как устроено
 
-<p align="center">
-  <img src="./screenshots/main.png" width="800"/>
-</p>
+```mermaid
+flowchart LR
+  B[Браузер] --> N[nginx]
+  N -->|"статика"| C[React]
+  N -->|"/api"| S[Express]
+  N <-->|"WebSocket"| S
+  S --> P[Prisma] --> D[(PostgreSQL)]
+```
 
-<p align="center">
-  <img src="./screenshots/main2.png" width="800"/>
-</p>
+```
+client/src
+├── app/         приложение, роутер, навигация
+├── features/    модули: board, auth, projects, stats…
+└── shared/      api, хуки, стили, общие компоненты
 
-### Доска-процесс
-<p align="center">
-  <img src="./screenshots/process.png" width="800"/>
-</p>
-
-### Карта зависимостей
-<p align="center">
-  <img src="./screenshots/dependencies.png" width="800"/>
-</p>
-
-### Авторизация
-<p align="center">
-  <img src="./screenshots/login.png" width="800"/>
-</p>
-
-<p align="center">
-  <img src="./screenshots/register.png" width="800"/>
-</p>
-
-### Просмотр задачи
-<p align="center">
-  <img src="./screenshots/task-modal.png" width="800"/>
-</p>
-
-### Управление проектами
-<p align="center">
-  <img src="./screenshots/projects.png" width="800"/>
-</p>
-
----
+server/src
+├── common/      prisma, middleware, обработка запросов
+├── modules/     модули: task, column, transition, friends…
+└── socket/      realtime
+```
 
 ## API
 
-### Авторизация
-- `POST /auth/register`
-- `POST /auth/login`
-- `POST /auth/refresh`
-- `POST /auth/logout`
+Все адреса начинаются с `/api`. Кроме входа, регистрации и работы с токенами, запросы требуют авторизации.
 
-### Проекты
-- `GET /projects`
-- `POST /projects`
-- `PATCH /projects/:id`
-- `DELETE /projects/:id`
+<details>
+<summary><b>Основные запросы</b></summary>
 
-### Колонки
-- `POST /columns`
-- `PATCH /columns/:id`
-- `DELETE /columns/:id`
+<br/>
 
-### Схема процесса
-- `GET /projects/:id/transitions`
-- `POST /projects/:id/transitions`
-- `PATCH /projects/:id/transitions/:transitionId`
-- `DELETE /projects/:id/transitions/:transitionId`
-- `PATCH /projects/:id/columns/layout`
+| Метод | Адрес | Что делает |
+|---|---|---|
+| `POST` | `/auth/register` | регистрация |
+| `POST` | `/auth/login` | вход |
+| `POST` | `/auth/refresh` | обновить токен |
+| `POST` | `/auth/logout` | выход |
+| `GET` `POST` | `/projects` | список проектов, создать проект |
+| `GET` `PATCH` `DELETE` | `/projects/:projectId` | проект |
+| `GET` `POST` | `/projects/:projectId/members` | участники |
+| `GET` | `/projects/:projectId/stats` | статистика |
+| `GET` | `/projects/:projectId/columns` | этапы |
+| `POST` | `/projects/:projectId/column` | создать этап |
+| `PATCH` `DELETE` | `/projects/:projectId/column/:columnId` | изменить, удалить этап |
+| `GET` `POST` | `/projects/:projectId/transitions` | стрелки между этапами |
+| `PATCH` `DELETE` | `/projects/:projectId/transitions/:transitionId` | изменить, удалить стрелку |
+| `POST` | `/projects/:projectId/column/:columnId` | создать задачу |
+| `GET` `PATCH` | `/projects/:projectId/tasks/:taskId` | задача: статус, этап, исполнители, срок |
+| `POST` | `/projects/:projectId/tasks/:taskId/subtasks` | добавить подзадачу |
+| `POST` | `/projects/:projectId/tasks/:taskId/dependencies` | добавить зависимость |
+| `GET` | `/friends` | коллеги |
+| `POST` | `/friends/requests` | отправить заявку |
+| `GET` `PATCH` | `/users/me` | свой профиль |
+| `GET` | `/users/me/tasks` | мои задачи |
 
-### Задачи
-- `POST /tasks`
-- `PATCH /tasks/:id`
-- `DELETE /tasks/:id`
-- `PATCH /tasks/move`
+</details>
 
-### Друзья
-- `POST /friends/request`
-- `POST /friends/accept/:requestId`
-- `POST /friends/reject/:requestId`
-- `GET /friends`
-- `GET /friends/incoming`
+<details>
+<summary><b>События Socket.IO</b></summary>
 
-### Пользователи
-- `GET /users/search`
+<br/>
 
----
+| Кому | События |
+|---|---|
+| Серверу | `authenticate`, `join-project`, `leave-project` |
+| Участникам проекта | `task-created`, `tasks-updated`, `task-deleted`, `tasks-reordered`, `subtasks-updated`, `column-created`, `column-updated`, `column-deleted`, `columns-reordered`, `columns-layout`, `transitions-changed`, `members-updated` |
+| Одному пользователю | `task:assigned`, `subtask:assigned`, `tasks:assigned-bulk`, `column:responsible`, `project:added`, `project:removed`, `friends:changed` |
 
-## База данных
+</details>
 
-### Основные сущности
-- User
-- Project
-- ProjectMember
-- Column
-- Task
-- TaskAssignee
-- TaskDependency
-- Subtask
-- ColumnTransition
-- FriendRequest
-- Friendship
-- RefreshToken
+## Планы
 
-### Особенности БД
-- Индексация полей
-- Уникальные ограничения
-- Связи One-to-Many
-- Связи Many-to-Many
-- Каскадное удаление
-- Хранение refresh токенов
-
----
-
-## Realtime взаимодействие
-
-### Socket.IO события
-
-#### Client → Server
-- `join-project`
-- `leave-project`
-
-#### Server → Client
-- `task-created`
-- `task-updated`
-- `task-deleted`
-- `column-updated`
-
----
-
-## Поток работы
-
-1. Пользователь регистрируется
-2. Создаёт проект
-3. Добавляет колонки
-4. Создаёт задачи
-5. Приглашает участников
-6. Команда работает в realtime режиме
-7. Изменения синхронизируются через WebSocket
-
----
-
-## Планируемые улучшения
-
-### Аналитика
-- Диаграмма Ганта
-- Burndown chart
-- Dashboard проекта
-- Статистика задач
-
-### AI и автоматизация
-- Рекомендации исполнителей
-- Прогноз сроков выполнения
-- Анализ нагрузки команды
-
-### UX/UI
-- Тёмная тема
-- Календарный вид
-- Мобильная версия
-- Настраиваемые dashboard
-
----
-
-## Тестирование
-
-Проверено:
-- JWT авторизация
-- Работа middleware
-- CRUD операции
-- Drag-and-drop
-- Realtime обновления
-- Работа Prisma
-- Socket.IO соединения
-- Обработка ошибок API
-- Работа ролей и прав доступа
+- [ ] Диаграмма Ганта и календарь
+- [ ] Прогноз сроков и анализ нагрузки команды
+- [ ] Рекомендации исполнителей
