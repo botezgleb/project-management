@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: nonsense
+      POSTGRES_PASSWORD: nonsense
+      POSTGRES_DB: nonsense
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U nonsense"]
+      interval: 3s
+      retries: 20
+
+  server:
+    build: ./server
+    command: sh -c "npx prisma migrate deploy && node dist/server.js"
+    env_file: ./server/.env
+    environment:
+      DATABASE_URL: postgresql://nonsense:nonsense@db:5432/nonsense
+      SERVER_PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./client
+    ports:
+      - "8080:80"
+    depends_on:
+      - server
+
+volumes:
+  db-data:
