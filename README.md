@@ -46,6 +46,7 @@ NONSENSE — fullstack платформа для управления проек
 - Поддержка описания задачи
 - Модальное окно просмотра задачи
 - Назначение исполнителей
+- Срок выполнения и подсветка просроченных задач
 - Хранение автора задачи
 - Работа с позициями внутри колонок
 
@@ -99,6 +100,10 @@ NONSENSE — fullstack платформа для управления проек
 - PostgreSQL
 - Prisma ORM
 
+### Инфраструктура
+- Docker, Docker Compose
+- nginx
+
 ---
 
 ## Архитектура проекта
@@ -119,12 +124,51 @@ Route → Controller → Service → Repository → Prisma → PostgreSQL
 ### 1. Клонирование проекта
 
 ```bash
-git clone https://github.com/your-username/project-management.git
+git clone https://github.com/botezgleb/project-management.git
 
 cd project-management
 ```
 
 ---
+
+## Быстрый запуск через Docker
+
+Нужен только установленный [Docker](https://www.docker.com/). Node.js и PostgreSQL отдельно ставить не нужно.
+
+1. Создайте файл `server/.env`:
+
+```env
+ACCESS_SECRET_KEY=your_access_secret
+REFRESH_SECRET_KEY=your_refresh_secret
+```
+
+2. Запустите проект из корневой папки:
+
+```bash
+docker compose up --build
+```
+
+3. Откройте http://localhost:8080
+
+Миграции базы данных применяются автоматически при запуске сервера.
+
+| Контейнер | Назначение |
+|---|---|
+| `web` | nginx: раздаёт собранный клиент, передаёт `/api` и WebSocket серверу |
+| `server` | Express, Prisma и Socket.IO |
+| `db` | PostgreSQL, данные хранятся в отдельном томе |
+
+Остановить проект:
+
+```bash
+docker compose down
+```
+
+Данные при этом сохраняются. Чтобы удалить и их, добавьте флаг `-v`.
+
+---
+
+## Запуск без Docker
 
 ## Backend
 
@@ -138,7 +182,7 @@ npm install
 ### 3. Создание `.env`
 
 ```env
-DATABASE_URL=postgresql://user:password@localhost:5432/progect-management
+DATABASE_URL=postgresql://user:password@localhost:5432/project-management
 ACCESS_SECRET_KEY=your_access_secret
 REFRESH_SECRET_KEY=your_refresh_secret
 CLIENT_URL=http://localhost:5173
