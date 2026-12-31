@@ -29,6 +29,11 @@ interface BodyProps {
   actions?: React.ReactNode;
 }
 
+const isPastDue = (dueDate: string) => {
+  const today = new Date().toLocaleDateString("sv-SE");
+  return dueDate.slice(0, 10) < today;
+};
+
 // чистая разметка карточки — используется и в списке, и в оверлее перетаскивания
 export const TaskCardBody = ({
   task,
@@ -42,6 +47,11 @@ export const TaskCardBody = ({
     task.assignees.length > 0 ||
     task.dueDate !== null ||
     (task.isBlocked && !completed);
+
+  const dueDate = task.dueDate?.slice(0, 10);
+
+  const isOverdue =
+    task.dueDate !== null && !completed && isPastDue(task.dueDate);
 
   return (
     <>
@@ -84,7 +94,13 @@ export const TaskCardBody = ({
               </span>
             )}
             <span className="task-meta-spacer" />
-            {task.dueDate && <span>{task.dueDate.slice(0, 10)}</span>}
+            {dueDate && (
+              <span
+                className={`task-pill ${isOverdue ? "task-pill-overdue" : ""}`}
+              >
+                {dueDate}
+              </span>
+            )}
             <AvatarStack users={task.assignees} />
           </div>
         )}
